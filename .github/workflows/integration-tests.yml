@@ -49,8 +49,8 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.4"
-          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, intl, gd, fileinfo
+          php-version: "8.5"
+          extensions: dom, curl, libxml, mbstring, zip, pcntl, pdo, sqlite, pdo_sqlite, bcmath, intl, gd, fileinfo, sodium, openssl, iconv
           coverage: none
 
       - name: Setup Node.js
@@ -63,9 +63,26 @@ jobs:
 
       - name: Install the package under test
         working-directory: starterkit
+        shell: bash
         run: |
-          composer config repositories.launch-laravel path ../launch-laravel
-          composer require nckrtl/launch-laravel:@dev --with-all-dependencies --prefer-dist --no-interaction
+          # Keep the path repository in Composer's global config. The starterkit forbids
+          # repositories and @dev constraints in its own composer.json, and launch:setup
+          # calls Composer again, so the repository must stay configured for the whole job.
+          repository="$(jq -nc --arg url "$GITHUB_WORKSPACE/launch-laravel" \
+            '{type: "path", url: $url, options: {symlink: true, versions: {"nckrtl/launch-laravel": "0.3.999"}}}')"
+          composer config --global repositories.launch-laravel "$repository"
+          composer require 'nckrtl/launch-laravel:^0.3' --with-all-dependencies --prefer-dist --no-interaction
+
+      - name: Verify the package under test is installed
+        working-directory: starterkit
+        shell: bash
+        run: &verify-package |
+          installed="$(realpath vendor/nckrtl/launch-laravel)"
+          expected="$(realpath "$GITHUB_WORKSPACE/launch-laravel")"
+          if [[ "$installed" != "$expected" ]]; then
+            echo "::error::nckrtl/launch-laravel resolved to $installed instead of the checkout at $expected."
+            exit 1
+          fi
 
       - name: Install frontend dependencies
         working-directory: starterkit
@@ -83,6 +100,11 @@ jobs:
         run: |
           php artisan launch:setup ${{ matrix.setup }}
           php artisan launch:setup ${{ matrix.setup }}
+
+      - name: Verify setup kept the package under test
+        working-directory: starterkit
+        shell: bash
+        run: *verify-package
 
       - name: Verify generated files
         working-directory: starterkit

@@ -51,7 +51,7 @@ class InstallAuthComposerPackagesTask extends Task
             'composer',
             'require',
             'laravel/fortify:^1.30',
-            'laravel/passkeys:^0.2',
+            'laravel/passkeys:^0.3',
             'wnx/laravel-tfa-confirmation:^1.0',
             '-W',
         ], base_path());

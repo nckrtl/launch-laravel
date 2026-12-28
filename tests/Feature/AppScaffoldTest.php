@@ -37,6 +37,24 @@ describe('app scaffold', function () {
             ->not->toContain('artisan');
     });
 
+    it('defaults to the system appearance and keeps a stored choice', function () {
+        $registryItem = json_decode(
+            file_get_contents(dirname(__DIR__, 2).'/resources/registry/use-appearance.json'),
+            associative: true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        expect($registryItem['files'][0]['content'])
+            ->toContain('let currentAppearance: Appearance = "system";')
+            ->toContain('() => "system",')
+            ->toContain('if (value === "light" || value === "dark" || value === "system") {')
+            ->toContain('if (!localStorage.getItem("appearance")) {')
+            ->toContain('localStorage.setItem("appearance", "system");')
+            ->toContain('setCookie("appearance", "system");')
+            ->not->toContain('localStorage.setItem("appearance", "light");')
+            ->not->toContain('|| "light"');
+    });
+
     it('registers app routes after copying the controllers', function () {
         $tasks = (new ReflectionProperty(SetupApp::class, 'tasks'))
             ->getValue(new SetupApp(new Filesystem));
