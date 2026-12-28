@@ -2,6 +2,14 @@
 
 All notable changes to `launch-laravel` will be documented in this file.
 
+## v0.4.0 - 2026-12-28
+
+### What's Changed
+
+* Replace Fortify and Laravel Passkeys with Keyring in app and Filament setup by @orbit-nckrtl\[bot\] in https://github.com/nckrtl/launch-laravel/pull/15
+
+**Full Changelog**: https://github.com/nckrtl/launch-laravel/compare/v0.3.11...v0.4.0
+
 ## v0.3.11 - 2026-12-28
 
 ### What's Changed
