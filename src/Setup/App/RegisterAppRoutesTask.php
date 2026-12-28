@@ -121,7 +121,7 @@ class RegisterAppRoutesTask extends Task
         ));
         $block = array_map(fn (string $import): string => "use {$import};", $imports);
 
-        if ($first !== null && $last !== null) {
+        if ($first !== null) {
             array_splice($lines, $first, $last - $first + 1, $block);
 
             return implode(PHP_EOL, $lines);
