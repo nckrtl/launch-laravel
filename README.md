@@ -65,6 +65,8 @@ This creates `lang/en.json`, `lang/nl.json`, and `resources/js/pages/Translation
 
 All setups are safe to run again.
 
+The app and filament setups require `laravel/passkeys` 0.3, which current Fortify releases depend on. Running either one again in an application that uses passkeys 0.2 upgrades it to 0.3.
+
 ## Development
 
 ```bash
