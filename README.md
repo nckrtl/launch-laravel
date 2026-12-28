@@ -40,7 +40,7 @@ php artisan migrate
 npm run build
 ```
 
-The generated application includes login and registration, password reset, email verification, passkeys, authenticator apps, recovery codes, dashboard and account settings pages, controllers, Wayfinder imports, and feature tests. The setup adds the dashboard route to `routes/web.php` and writes the settings routes to `routes/settings.php`. Routes use conventional names, such as `dashboard` and `settings.profile.edit`.
+The generated application includes login and registration, password reset, email verification, passkeys, authenticator apps, recovery codes, session and device management, dashboard and account settings pages, controllers, Wayfinder imports, and feature tests. The setup adds the dashboard route to `routes/web.php` and writes the settings routes to `routes/settings.php`. Routes use conventional names, such as `dashboard` and `settings.profile.edit`.
 
 ### Filament setup
 
@@ -61,7 +61,7 @@ Users sign in on the shared React login page, and `/admin` is the home page. If 
   ```
 
 - **Who may open the panel.** Outside the `local` environment, Filament refuses everyone until your `User` model implements `Filament\Models\Contracts\FilamentUser`. Write a `canAccessPanel()` that fits your application. The setup doesn't generate one, because allowing everyone would open the panel to anyone who registers.
-- **Account settings.** The panel's profile page keeps the name and appearance. It links to the shared `/settings/profile` and `/settings/security` pages for the email address, password and sign-in methods.
+- **Account settings.** The panel's profile page keeps the name and appearance. It links to the shared `/settings/profile` and `/settings/security` pages for the email address, password, sign-in methods, sessions and devices.
 - **User management.** Admins create users, send password reset links, and reset a lost authenticator app or passkey, which signs that user out everywhere. Changing someone's email address asks them to verify the new one.
 
 ### Multilanguage setup
@@ -93,6 +93,8 @@ The app and filament setups install `keyring/keyring` and `@keyringjs/keyring`, 
 - A new sign-in method counts as established after 7 days. Until then, the older ones can't be removed, renamed or replaced.
 - Recovery codes are shown once and each works once.
 - A new email address takes effect after it has been confirmed.
+- The security page lists active sessions and the devices they signed in from. Users can end one session, end all others, or forget a device, which also ends its sessions. Ending the current session or device goes to the login page.
+- Devices show a location only when you set a locator, as Keyring's `docs/devices-and-sessions.md` describes.
 
 ### Confirming sensitive actions
 

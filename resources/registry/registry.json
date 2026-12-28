@@ -713,6 +713,7 @@
       "registryDependencies": [
         "@launch/app-layout",
         "@launch/settings-layout",
+        "@launch/manage-access",
         "@launch/manage-authenticators",
         "@launch/update-password"
       ],
@@ -803,6 +804,26 @@
         {
           "path": "registry/new-york-v4/lib/confirm-action.test.ts",
           "target": "resources/js/lib/confirm-action.test.ts",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "account-access",
+      "dependencies": [],
+      "registryDependencies": [
+        "@launch/confirm-action"
+      ],
+      "type": "registry:lib",
+      "files": [
+        {
+          "path": "registry/new-york-v4/lib/account-access.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/new-york-v4/lib/account-access.test.ts",
+          "target": "resources/js/lib/account-access.test.ts",
           "type": "registry:file"
         }
       ]
@@ -1429,6 +1450,36 @@
         {
           "path": "registry/new-york-v4/components/challenge-factors.tsx",
           "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "manage-access",
+      "dependencies": [
+        "@inertiajs/react",
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@launch/account-access",
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/dialog",
+        "@launch/heading",
+        "@launch/input-error",
+        "@launch/spinner"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/manage-access.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "registry/new-york-v4/components/manage-access.test.tsx",
+          "target": "resources/js/components/manage-access.test.tsx",
+          "type": "registry:file"
         }
       ]
     },

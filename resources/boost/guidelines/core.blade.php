@@ -51,6 +51,7 @@ Keyring is the only authentication stack. Its documentation is in `vendor/keyrin
 - Put `keyring.fresh:15m` on routes that make sensitive changes, and `keyring.owner:15m` on routes that only end access. Use `keyring:aal2` only where a second factor is demanded: users with only a password get a 403.
 - Send requests to those routes from React with `useConfirmedAction()` from `@/components/action-confirmation-provider`. It asks the user to confirm in a dialog and retries the request once. An Inertia form would lose its body.
 - Never write `email` or `password` on a user directly. Email changes go through `POST /user/email`, and password changes through `PUT /user/password`.
+- The security settings page lists and ends sessions and devices through Keyring's `/user/sessions` and `/user/devices` routes. Don't add controllers or tables for them.
 - Run a queue worker for security emails, and Laravel's scheduler for Keyring's daily pruning.
 - An application that uses another authentication package can't be converted by running a setup.
 

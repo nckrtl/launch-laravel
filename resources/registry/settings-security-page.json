@@ -7,6 +7,7 @@
   "registryDependencies": [
     "@launch/app-layout",
     "@launch/settings-layout",
+    "@launch/manage-access",
     "@launch/manage-authenticators",
     "@launch/update-password"
   ],
@@ -14,7 +15,7 @@
     {
       "path": "registry/new-york-v4/pages/settings/security.tsx",
       "target": "resources/js/pages/settings/security.tsx",
-      "content": "import { Head } from \"@inertiajs/react\";\nimport SecurityController from \"@/actions/App/Http/Controllers/Settings/SecurityController\";\nimport ManageAuthenticators, {\n    type Props as ManageAuthenticatorsProps,\n} from \"@/components/manage-authenticators\";\nimport UpdatePassword from \"@/components/update-password\";\n\ntype Props = ManageAuthenticatorsProps & {\n    asksCurrentPassword: boolean;\n    minimumPasswordLength: number;\n};\n\nexport default function Security({\n    authenticators,\n    hasPassword,\n    asksCurrentPassword,\n    asksPasswordToAdd,\n    minimumPasswordLength,\n}: Props) {\n    return (\n        <>\n            <Head title=\"Security settings\" />\n\n            <h1 className=\"sr-only\">Security settings</h1>\n\n            <UpdatePassword\n                hasPassword={hasPassword}\n                asksCurrentPassword={asksCurrentPassword}\n                minimumLength={minimumPasswordLength}\n            />\n\n            <ManageAuthenticators\n                authenticators={authenticators}\n                hasPassword={hasPassword}\n                asksPasswordToAdd={asksPasswordToAdd}\n            />\n        </>\n    );\n}\n\nSecurity.layout = {\n    breadcrumbs: [\n        {\n            title: \"Security settings\",\n            href: SecurityController.edit(),\n        },\n    ],\n};\n",
+      "content": "import { Head } from \"@inertiajs/react\";\nimport SecurityController from \"@/actions/App/Http/Controllers/Settings/SecurityController\";\nimport ManageAccess from \"@/components/manage-access\";\nimport ManageAuthenticators, {\n    type Props as ManageAuthenticatorsProps,\n} from \"@/components/manage-authenticators\";\nimport UpdatePassword from \"@/components/update-password\";\n\ntype Props = ManageAuthenticatorsProps & {\n    asksCurrentPassword: boolean;\n    minimumPasswordLength: number;\n};\n\nexport default function Security({\n    authenticators,\n    hasPassword,\n    asksCurrentPassword,\n    asksPasswordToAdd,\n    minimumPasswordLength,\n}: Props) {\n    return (\n        <>\n            <Head title=\"Security settings\" />\n\n            <h1 className=\"sr-only\">Security settings</h1>\n\n            <UpdatePassword\n                hasPassword={hasPassword}\n                asksCurrentPassword={asksCurrentPassword}\n                minimumLength={minimumPasswordLength}\n            />\n\n            <ManageAuthenticators\n                authenticators={authenticators}\n                hasPassword={hasPassword}\n                asksPasswordToAdd={asksPasswordToAdd}\n            />\n\n            <ManageAccess />\n        </>\n    );\n}\n\nSecurity.layout = {\n    breadcrumbs: [\n        {\n            title: \"Security settings\",\n            href: SecurityController.edit(),\n        },\n    ],\n};\n",
       "type": "registry:file"
     }
   ],
