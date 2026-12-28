@@ -155,7 +155,8 @@ jobs:
         run: |
           bunx tsc --noEmit
           bunx vp check resources/js
-          bunx vp test run resources/js
+          # Vitest starts a Vite server, which laravel-vite-plugin refuses to do in CI.
+          LARAVEL_BYPASS_ENV_CHECK=1 bunx vp test run resources/js
 
       - name: Run migrations and tests
         working-directory: starterkit
