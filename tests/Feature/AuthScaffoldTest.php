@@ -503,6 +503,25 @@ describe('React auth scaffold installation', function () {
             ->not->toContain('@/routes/Settings/ProfileController');
     });
 
+    it('manages sessions and devices on the shared security page through Keyring', function () {
+        $item = fn (string $name): array => json_decode(
+            file_get_contents(dirname(__DIR__, 2)."/resources/registry/{$name}.json"),
+            true,
+            flags: JSON_THROW_ON_ERROR,
+        );
+
+        // Both setups install this scaffold through SetupAuth.
+        expect($item('launch-auth-scaffold')['registryDependencies'])->toContain('@launch/settings-security-page')
+            ->and($item('settings-security-page')['registryDependencies'])->toContain('@launch/manage-access')
+            ->and($item('settings-security-page')['files'][0]['content'])->toContain('<ManageAccess />')
+            ->and($item('manage-access')['registryDependencies'])
+            ->toContain('@launch/account-access', '@launch/action-confirmation-provider')
+            ->and($item('manage-access')['files'][0]['content'])->toContain('useConfirmedAction()')
+            ->and($item('account-access')['files'][0]['content'])
+            ->toContain('@/routes/keyring/sessions', '@/routes/keyring/devices')
+            ->not->toContain('router.delete');
+    });
+
     it('preserves route and page aliases while installing Launch registry items', function () {
         $filesystem = new Filesystem;
         $tempDir = sys_get_temp_dir().'/launch-components-test-'.uniqid();
