@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "use-status-toast",
+  "dependencies": [
+    "@inertiajs/react",
+    "sonner"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "registry/new-york-v4/hooks/use-status-toast.ts",
+      "content": "import { usePage } from \"@inertiajs/react\";\nimport { useEffect } from \"react\";\nimport { toast } from \"sonner\";\n\n/** Shows what Keyring did before it sent the user to this page. */\nexport function useStatusToast(): void {\n    const { statusMessage } = usePage<{ statusMessage?: string | null }>().props;\n\n    useEffect(() => {\n        if (statusMessage) {\n            toast(statusMessage);\n        }\n    }, [statusMessage]);\n}\n",
+      "type": "registry:hook"
+    }
+  ],
+  "type": "registry:hook"
+}

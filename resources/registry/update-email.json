@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "update-email",
+  "dependencies": [
+    "@inertiajs/react",
+    "sonner"
+  ],
+  "registryDependencies": [
+    "@launch/action-confirmation-provider",
+    "@launch/button",
+    "@launch/heading",
+    "@launch/input",
+    "@launch/input-error",
+    "@launch/label"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/components/update-email.tsx",
+      "content": "import { router } from \"@inertiajs/react\";\nimport { type FormEvent, useState } from \"react\";\nimport { toast } from \"sonner\";\nimport { useConfirmedAction } from \"@/components/action-confirmation-provider\";\nimport Heading from \"@/components/heading\";\nimport InputError from \"@/components/input-error\";\nimport { Button } from \"@/components/ui/button\";\nimport { Input } from \"@/components/ui/input\";\nimport { Label } from \"@/components/ui/label\";\nimport { destroy, store } from \"@/routes/keyring/email\";\n\nexport type PendingEmail = {\n    email: string;\n    confirmed: boolean;\n    needsCurrentConfirmation: boolean;\n};\n\ntype Props = {\n    email: string;\n    pending: PendingEmail | null;\n};\n\nfunction whatIsLeft({ email, confirmed, needsCurrentConfirmation }: PendingEmail): string {\n    if (confirmed) {\n        return \"Open the link we sent to your current address to finish.\";\n    }\n\n    return needsCurrentConfirmation\n        ? `Open the links we sent to ${email} and to your current address to finish.`\n        : `Open the link we sent to ${email} to finish.`;\n}\n\nexport default function UpdateEmail({ email, pending }: Props) {\n    const action = useConfirmedAction();\n    const [newEmail, setNewEmail] = useState(\"\");\n\n    const finish = (message: string) => {\n        toast.success(message);\n        setNewEmail(\"\");\n        router.reload();\n    };\n\n    const request = async (event: FormEvent) => {\n        event.preventDefault();\n        const answer = await action.run(store(), { email: newEmail });\n\n        if (answer) {\n            finish(answer.data.message);\n        }\n    };\n\n    const cancel = async () => {\n        const answer = await action.run(destroy());\n\n        if (answer) {\n            finish(answer.data.message);\n        }\n    };\n\n    return (\n        <div className=\"space-y-6\">\n            <Heading\n                variant=\"small\"\n                title=\"Email address\"\n                description={`You sign in with ${email}`}\n            />\n\n            {pending ? (\n                <div className=\"space-y-4 rounded-lg border border-border bg-muted/50 p-4\">\n                    <p className=\"text-sm\" data-test=\"pending-email\">\n                        Your address changes to <strong>{pending.email}</strong> once it's\n                        confirmed. {whatIsLeft(pending)}\n                    </p>\n                    <Button variant=\"outline\" onClick={cancel} disabled={action.processing}>\n                        Cancel the change\n                    </Button>\n                </div>\n            ) : (\n                <form onSubmit={request} className=\"space-y-6\">\n                    <div className=\"grid gap-2\">\n                        <Label htmlFor=\"new-email\">New email address</Label>\n                        <Input\n                            id=\"new-email\"\n                            type=\"email\"\n                            value={newEmail}\n                            onChange={(event) => setNewEmail(event.target.value)}\n                            autoComplete=\"email\"\n                            placeholder=\"email@example.com\"\n                            required\n                        />\n                        <InputError message={action.errors.email} />\n                    </div>\n                    <Button type=\"submit\" disabled={action.processing} data-test=\"update-email-button\">\n                        Change email address\n                    </Button>\n                </form>\n            )}\n\n            <InputError message={action.error ?? undefined} />\n        </div>\n    );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

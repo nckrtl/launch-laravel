@@ -38,22 +38,19 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "app-sidebar",
-      "type": "registry:component",
       "dependencies": [
         "@inertiajs/react",
         "lucide-react"
       ],
       "registryDependencies": [
-        "sidebar",
-        "@launch/ui-sidebar",
-        "@launch/dropdown-menu",
-        "@launch/label",
-        "@launch/sheet",
         "@launch/app-logo",
-        "@launch/nav-main",
+        "@launch/launch-types",
         "@launch/nav-footer",
-        "@launch/nav-user"
+        "@launch/nav-main",
+        "@launch/nav-user",
+        "@launch/ui-sidebar"
       ],
+      "type": "registry:component",
       "files": [
         {
           "path": "registry/new-york-v4/components/app-sidebar.tsx",
@@ -138,14 +135,16 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "nav-main",
-      "type": "registry:component",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
-        "sidebar",
-        "@launch/use-current-url"
+        "@launch/launch-types",
+        "@launch/ui-sidebar",
+        "@launch/use-current-url",
+        "utils"
       ],
+      "type": "registry:component",
       "files": [
         {
           "path": "registry/new-york-v4/components/nav-main.tsx",
@@ -362,12 +361,12 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "launch-types",
-      "type": "registry:lib",
       "dependencies": [
         "@inertiajs/react",
         "lucide-react"
       ],
       "registryDependencies": [],
+      "type": "registry:lib",
       "files": [
         {
           "path": "registry/new-york-v4/lib/types.ts",
@@ -378,16 +377,17 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "app-sidebar-layout",
-      "type": "registry:block",
       "dependencies": [],
       "registryDependencies": [
+        "@launch/app-content",
         "@launch/app-shell",
         "@launch/app-sidebar",
-        "@launch/app-content",
         "@launch/app-sidebar-header",
         "@launch/launch-types",
-        "@launch/sonner"
+        "@launch/sonner",
+        "@launch/use-status-toast"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/blocks/app-sidebar-layout.tsx",
@@ -417,12 +417,13 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "app-layout",
-      "type": "registry:block",
       "dependencies": [],
       "registryDependencies": [
+        "@launch/action-confirmation-provider",
         "@launch/app-sidebar-layout",
-        "@launch/app-header-layout"
+        "@launch/launch-types"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/blocks/app-layout.tsx",
@@ -448,12 +449,15 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-simple-layout",
-      "type": "registry:block",
-      "dependencies": [],
+      "dependencies": [
+        "@inertiajs/react"
+      ],
       "registryDependencies": [
         "@launch/app-logo-icon",
+        "@launch/launch-types",
         "@launch/sonner"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/blocks/auth-simple-layout.tsx",
@@ -625,39 +629,6 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "alert",
-      "type": "registry:ui",
-      "dependencies": [
-        "class-variance-authority"
-      ],
-      "registryDependencies": [
-        "utils"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/ui/alert.tsx",
-          "type": "registry:ui"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "alert-error",
-      "type": "registry:component",
-      "dependencies": [],
-      "registryDependencies": [
-        "@launch/alert",
-        "@launch/use-error-toast"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/alert-error.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "password-input",
       "type": "registry:component",
       "dependencies": [
@@ -676,142 +647,18 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "delete-user",
-      "type": "registry:component",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/dialog",
         "@launch/heading",
-        "@launch/input-error",
-        "@launch/password-input",
-        "button",
-        "dialog",
-        "label"
+        "@launch/input-error"
       ],
+      "type": "registry:component",
       "files": [
         {
           "path": "registry/new-york-v4/components/delete-user.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "passkey-item",
-      "type": "registry:component",
-      "dependencies": [
-        "lucide-react"
-      ],
-      "registryDependencies": [
-        "button",
-        "dialog",
-        "@launch/launch-types"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/passkey-item.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "passkey-register",
-      "type": "registry:component",
-      "dependencies": [
-        "@laravel/passkeys",
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/action-confirmation-provider",
-        "@launch/use-error-toast",
-        "button",
-        "input",
-        "label"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/passkey-register.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "passkey-verify",
-      "type": "registry:component",
-      "dependencies": [
-        "@laravel/passkeys",
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/use-error-toast",
-        "button"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/passkey-verify.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "manage-passkeys",
-      "type": "registry:component",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/passkey-item",
-        "@launch/passkey-register",
-        "button"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/manage-passkeys.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "manage-two-factor",
-      "type": "registry:component",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/two-factor-setup-modal",
-        "@launch/use-two-factor-auth",
-        "button"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/manage-two-factor.tsx",
-          "type": "registry:component"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "two-factor-setup-modal",
-      "type": "registry:component",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/alert-error",
-        "@launch/form-errors",
-        "@launch/use-clipboard",
-        "button",
-        "dialog",
-        "input-otp",
-        "label"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/components/two-factor-setup-modal.tsx",
           "type": "registry:component"
         }
       ]
@@ -831,38 +678,24 @@
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
-      "name": "use-two-factor-auth",
-      "type": "registry:hook",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "registry/new-york-v4/hooks/use-two-factor-auth.ts",
-          "type": "registry:hook"
-        }
-      ]
-    },
-    {
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "settings-profile-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/app-layout",
         "@launch/settings-layout",
+        "@launch/button",
         "@launch/delete-user",
         "@launch/form-errors",
         "@launch/heading",
+        "@launch/input",
         "@launch/input-error",
+        "@launch/label",
         "@launch/launch-types",
-        "button",
-        "input",
-        "label"
+        "@launch/update-email"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/settings/profile.tsx",
@@ -874,22 +707,16 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "settings-security-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/app-layout",
         "@launch/settings-layout",
-        "@launch/form-errors",
-        "@launch/heading",
-        "@launch/input-error",
-        "@launch/password-input",
-        "@launch/manage-passkeys",
-        "@launch/manage-two-factor",
-        "button",
-        "label"
+        "@launch/manage-authenticators",
+        "@launch/update-password"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/settings/security.tsx",
@@ -922,23 +749,23 @@
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-login-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/auth-layout",
+        "@launch/button",
+        "@launch/checkbox",
         "@launch/form-errors",
+        "@launch/input",
         "@launch/input-error",
+        "@launch/label",
+        "@launch/passkey-login",
         "@launch/password-input",
-        "@launch/text-link",
-        "@launch/passkey-verify",
-        "button",
-        "checkbox",
-        "input",
-        "label",
-        "spinner"
+        "@launch/spinner",
+        "@launch/text-link"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/auth/login.tsx",
@@ -963,14 +790,11 @@
       "$schema": "https://ui.shadcn.com/schema/registry-item.json"
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "confirm-action",
+      "dependencies": [],
+      "registryDependencies": [],
       "type": "registry:lib",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/form-errors"
-      ],
       "files": [
         {
           "path": "registry/new-york-v4/lib/confirm-action.ts",
@@ -981,8 +805,7 @@
           "target": "resources/js/lib/confirm-action.test.ts",
           "type": "registry:file"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
       "name": "use-error-toast",
@@ -1000,26 +823,24 @@
       "$schema": "https://ui.shadcn.com/schema/registry-item.json"
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "action-confirmation-provider",
-      "type": "registry:component",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
+      "dependencies": [],
       "registryDependencies": [
+        "@launch/button",
+        "@launch/challenge-factors",
         "@launch/confirm-action",
-        "button",
-        "dialog",
-        "input",
-        "input-otp",
-        "label"
+        "@launch/dialog",
+        "@launch/input-error",
+        "@launch/spinner"
       ],
+      "type": "registry:component",
       "files": [
         {
           "path": "registry/new-york-v4/components/action-confirmation-provider.tsx",
           "type": "registry:component"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
       "name": "dashboard-page",
@@ -1040,196 +861,116 @@
       "$schema": "https://ui.shadcn.com/schema/registry-item.json"
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-register-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/auth-layout",
+        "@launch/button",
         "@launch/form-errors",
+        "@launch/input",
         "@launch/input-error",
+        "@launch/label",
         "@launch/password-input",
-        "@launch/text-link",
-        "button",
-        "input",
-        "label",
-        "spinner"
+        "@launch/spinner",
+        "@launch/text-link"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/auth/register.tsx",
           "target": "resources/js/pages/auth/register.tsx",
           "type": "registry:file"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-forgot-password-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/auth-layout",
+        "@launch/button",
         "@launch/form-errors",
+        "@launch/input",
         "@launch/input-error",
-        "@launch/text-link",
-        "button",
-        "input",
-        "label",
-        "spinner"
+        "@launch/label",
+        "@launch/spinner",
+        "@launch/text-link"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/auth/forgot-password.tsx",
           "target": "resources/js/pages/auth/forgot-password.tsx",
           "type": "registry:file"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-reset-password-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/auth-layout",
+        "@launch/button",
         "@launch/form-errors",
+        "@launch/input",
         "@launch/input-error",
+        "@launch/label",
         "@launch/password-input",
-        "@launch/text-link",
-        "button",
-        "input",
-        "label",
-        "spinner"
+        "@launch/spinner"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/auth/reset-password.tsx",
           "target": "resources/js/pages/auth/reset-password.tsx",
           "type": "registry:file"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "auth-verify-email-page",
-      "type": "registry:block",
       "dependencies": [
         "@inertiajs/react"
       ],
       "registryDependencies": [
         "@launch/auth-layout",
-        "button"
+        "@launch/button",
+        "@launch/spinner"
       ],
+      "type": "registry:block",
       "files": [
         {
           "path": "registry/new-york-v4/pages/auth/verify-email.tsx",
           "target": "resources/js/pages/auth/verify-email.tsx",
           "type": "registry:file"
         }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      ]
     },
     {
-      "name": "auth-confirm-password-page",
-      "type": "registry:block",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/auth-layout",
-        "@launch/form-errors",
-        "@launch/input-error",
-        "@launch/password-input",
-        "button",
-        "label",
-        "spinner"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/pages/auth/confirm-password.tsx",
-          "target": "resources/js/pages/auth/confirm-password.tsx",
-          "type": "registry:file"
-        }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
-    },
-    {
-      "name": "auth-two-factor-challenge-page",
-      "type": "registry:block",
-      "dependencies": [
-        "@inertiajs/react"
-      ],
-      "registryDependencies": [
-        "@launch/auth-layout",
-        "@launch/form-errors",
-        "@launch/input-error",
-        "@launch/use-two-factor-auth",
-        "button",
-        "input",
-        "label",
-        "spinner"
-      ],
-      "files": [
-        {
-          "path": "registry/new-york-v4/pages/auth/two-factor-challenge.tsx",
-          "target": "resources/js/pages/auth/two-factor-challenge.tsx",
-          "type": "registry:file"
-        }
-      ],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
-    },
-    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
       "name": "launch-auth-scaffold",
-      "type": "registry:block",
       "dependencies": [],
       "registryDependencies": [
         "@launch/auth-login-page",
+        "@launch/auth-challenge-page",
+        "@launch/auth-confirm-page",
         "@launch/auth-register-page",
         "@launch/auth-forgot-password-page",
         "@launch/auth-reset-password-page",
         "@launch/auth-verify-email-page",
-        "@launch/auth-confirm-password-page",
-        "@launch/auth-two-factor-challenge-page",
-        "@launch/breadcrumb",
-        "@launch/dropdown-menu",
-        "@launch/input",
-        "@launch/label",
-        "@launch/sheet",
-        "@launch/skeleton",
-        "@launch/sonner",
-        "@launch/ui-sidebar",
-        "@launch/use-appearance",
-        "@launch/use-current-url",
-        "@launch/use-initials",
-        "@launch/use-mobile",
-        "@launch/avatar",
-        "@launch/button",
-        "@launch/card",
-        "@launch/checkbox",
-        "@launch/dialog",
-        "@launch/input-otp",
-        "@launch/navigation-menu",
-        "@launch/separator",
-        "@launch/spinner",
-        "@launch/tabs",
-        "@launch/tooltip",
-        "@launch/use-mobile-legacy"
-      ],
-      "files": [],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
-    },
-    {
-      "name": "launch-app-scaffold",
-      "type": "registry:block",
-      "dependencies": [],
-      "registryDependencies": [
-        "@launch/dashboard-page",
+        "@launch/auth-email-verification-page",
+        "@launch/auth-email-change-page",
+        "@launch/auth-device-report-page",
         "@launch/settings-profile-page",
         "@launch/settings-security-page",
         "@launch/settings-appearance-page",
@@ -1258,8 +999,42 @@
         "@launch/tooltip",
         "@launch/use-mobile-legacy"
       ],
-      "files": [],
-      "$schema": "https://ui.shadcn.com/schema/registry-item.json"
+      "type": "registry:block",
+      "files": []
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "launch-app-scaffold",
+      "dependencies": [],
+      "registryDependencies": [
+        "@launch/dashboard-page",
+        "@launch/breadcrumb",
+        "@launch/dropdown-menu",
+        "@launch/input",
+        "@launch/label",
+        "@launch/sheet",
+        "@launch/skeleton",
+        "@launch/sonner",
+        "@launch/ui-sidebar",
+        "@launch/use-appearance",
+        "@launch/use-current-url",
+        "@launch/use-initials",
+        "@launch/use-mobile",
+        "@launch/avatar",
+        "@launch/button",
+        "@launch/card",
+        "@launch/checkbox",
+        "@launch/dialog",
+        "@launch/input-otp",
+        "@launch/navigation-menu",
+        "@launch/separator",
+        "@launch/spinner",
+        "@launch/tabs",
+        "@launch/tooltip",
+        "@launch/use-mobile-legacy"
+      ],
+      "type": "registry:block",
+      "files": []
     },
     {
       "$schema": "https://ui.shadcn.com/schema/registry-item.json",
@@ -1465,6 +1240,320 @@
           "path": "registry/new-york-v4/hooks/use-mobile.ts",
           "type": "registry:file",
           "target": "resources/js/hooks/use-mobile.ts"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "add-authenticator-app",
+      "dependencies": [
+        "input-otp"
+      ],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/input",
+        "@launch/input-error",
+        "@launch/input-otp",
+        "@launch/label",
+        "@launch/password-input"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/add-authenticator-app.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "add-passkey",
+      "dependencies": [],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/input",
+        "@launch/input-error",
+        "@launch/label",
+        "@launch/password-input"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/add-passkey.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "auth-challenge-page",
+      "dependencies": [
+        "@inertiajs/react"
+      ],
+      "registryDependencies": [
+        "@launch/auth-layout",
+        "@launch/challenge-factors"
+      ],
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "registry/new-york-v4/pages/auth/challenge.tsx",
+          "target": "resources/js/pages/auth/challenge.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "auth-confirm-page",
+      "dependencies": [
+        "@inertiajs/react"
+      ],
+      "registryDependencies": [
+        "@launch/auth-layout",
+        "@launch/challenge-factors"
+      ],
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "registry/new-york-v4/pages/auth/confirm.tsx",
+          "target": "resources/js/pages/auth/confirm.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "auth-device-report-page",
+      "dependencies": [
+        "@inertiajs/react"
+      ],
+      "registryDependencies": [
+        "@launch/auth-layout",
+        "@launch/button",
+        "@launch/spinner"
+      ],
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "registry/new-york-v4/pages/auth/device-report.tsx",
+          "target": "resources/js/pages/auth/device-report.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "auth-email-change-page",
+      "dependencies": [
+        "@inertiajs/react"
+      ],
+      "registryDependencies": [
+        "@launch/auth-layout",
+        "@launch/button",
+        "@launch/spinner"
+      ],
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "registry/new-york-v4/pages/auth/email-change.tsx",
+          "target": "resources/js/pages/auth/email-change.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "auth-email-verification-page",
+      "dependencies": [
+        "@inertiajs/react"
+      ],
+      "registryDependencies": [
+        "@launch/auth-layout",
+        "@launch/button",
+        "@launch/spinner"
+      ],
+      "type": "registry:block",
+      "files": [
+        {
+          "path": "registry/new-york-v4/pages/auth/email-verification.tsx",
+          "target": "resources/js/pages/auth/email-verification.tsx",
+          "type": "registry:file"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "authenticator-item",
+      "dependencies": [
+        "@inertiajs/react",
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/input",
+        "@launch/input-error",
+        "@launch/label",
+        "@launch/password-input"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/authenticator-item.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "challenge-factors",
+      "dependencies": [
+        "input-otp"
+      ],
+      "registryDependencies": [
+        "@launch/button",
+        "@launch/checkbox",
+        "@launch/input",
+        "@launch/input-error",
+        "@launch/input-otp",
+        "@launch/label",
+        "@launch/password-input",
+        "@launch/spinner"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/challenge-factors.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "manage-authenticators",
+      "dependencies": [
+        "@inertiajs/react",
+        "lucide-react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@launch/add-authenticator-app",
+        "@launch/add-passkey",
+        "@launch/authenticator-item",
+        "@launch/heading",
+        "@launch/recovery-codes"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/manage-authenticators.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "passkey-login",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "@launch/button",
+        "@launch/input-error",
+        "@launch/separator",
+        "@launch/spinner",
+        "@launch/use-error-toast"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/passkey-login.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "recovery-codes",
+      "dependencies": [],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/authenticator-item",
+        "@launch/button",
+        "@launch/input-error",
+        "@launch/use-clipboard"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/recovery-codes.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "update-email",
+      "dependencies": [
+        "@inertiajs/react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/heading",
+        "@launch/input",
+        "@launch/input-error",
+        "@launch/label"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/update-email.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "update-password",
+      "dependencies": [
+        "@inertiajs/react",
+        "sonner"
+      ],
+      "registryDependencies": [
+        "@launch/action-confirmation-provider",
+        "@launch/button",
+        "@launch/heading",
+        "@launch/input-error",
+        "@launch/label",
+        "@launch/password-input"
+      ],
+      "type": "registry:component",
+      "files": [
+        {
+          "path": "registry/new-york-v4/components/update-password.tsx",
+          "type": "registry:component"
+        }
+      ]
+    },
+    {
+      "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+      "name": "use-status-toast",
+      "dependencies": [
+        "@inertiajs/react",
+        "sonner"
+      ],
+      "registryDependencies": [],
+      "type": "registry:hook",
+      "files": [
+        {
+          "path": "registry/new-york-v4/hooks/use-status-toast.ts",
+          "type": "registry:hook"
         }
       ]
     }

@@ -5,13 +5,15 @@
     "@inertiajs/react"
   ],
   "registryDependencies": [
-    "sidebar",
-    "@launch/use-current-url"
+    "@launch/launch-types",
+    "@launch/ui-sidebar",
+    "@launch/use-current-url",
+    "utils"
   ],
   "files": [
     {
       "path": "registry/new-york-v4/components/nav-main.tsx",
-      "content": "import { Link } from \"@inertiajs/react\";\nimport {\n    SidebarGroup,\n    SidebarGroupLabel,\n    SidebarMenu,\n    SidebarMenuButton,\n    SidebarMenuItem,\n} from \"@/components/ui/sidebar\";\nimport { useCurrentUrl } from \"@/hooks/use-current-url\";\nimport type { NavItem } from \"@/lib/types\";\n\nexport function NavMain({ items = [] }: { items: NavItem[] }) {\n    const { isCurrentUrl } = useCurrentUrl();\n\n    return (\n        <SidebarGroup className=\"px-2 py-0\">\n            <SidebarGroupLabel>Platform</SidebarGroupLabel>\n            <SidebarMenu>\n                {items.map((item) => (\n                    <SidebarMenuItem key={item.title}>\n                        <SidebarMenuButton\n                            render={<Link href={item.href} prefetch />}\n                            isActive={isCurrentUrl(item.href)}\n                            tooltip={{ children: item.title }}\n                        >\n                            {item.icon && <item.icon />}\n                            <span>{item.title}</span>\n                        </SidebarMenuButton>\n                    </SidebarMenuItem>\n                ))}\n            </SidebarMenu>\n        </SidebarGroup>\n    );\n}\n",
+      "content": "import { Link } from \"@inertiajs/react\";\nimport {\n    SidebarGroup,\n    SidebarGroupLabel,\n    SidebarMenu,\n    SidebarMenuButton,\n    SidebarMenuItem,\n} from \"@/components/ui/sidebar\";\nimport { useCurrentUrl } from \"@/hooks/use-current-url\";\nimport type { NavItem } from \"@/lib/types\";\nimport { toUrl } from \"@/lib/utils\";\n\nexport function NavMain({ items = [] }: { items: NavItem[] }) {\n    const { isCurrentUrl } = useCurrentUrl();\n\n    return (\n        <SidebarGroup className=\"px-2 py-0\">\n            <SidebarGroupLabel>Platform</SidebarGroupLabel>\n            <SidebarMenu>\n                {items.map((item) => (\n                    <SidebarMenuItem key={item.title}>\n                        <SidebarMenuButton\n                            render={\n                                item.external ? (\n                                    <a href={toUrl(item.href)} />\n                                ) : (\n                                    <Link href={item.href} prefetch />\n                                )\n                            }\n                            isActive={isCurrentUrl(item.href)}\n                            tooltip={{ children: item.title }}\n                        >\n                            {item.icon && <item.icon />}\n                            <span>{item.title}</span>\n                        </SidebarMenuButton>\n                    </SidebarMenuItem>\n                ))}\n            </SidebarMenu>\n        </SidebarGroup>\n    );\n}\n",
       "type": "registry:component"
     }
   ],

@@ -30,8 +30,7 @@ class PublishMigrationsTask extends Task
         $packageMigrationPath = __DIR__.'/../../../resources/stubs/auth/database/migrations';
         $destinationPath = database_path('migrations');
         $migrations = [
-            'add_two_factor_columns_to_users_table.php' => '2026_07_01_000001_add_two_factor_columns_to_users_table.php',
-            'create_passkeys_table.php' => '2026_07_01_000002_create_passkeys_table.php',
+            'make_password_nullable_on_users_table.php' => '2026_12_28_000001_make_password_nullable_on_users_table.php',
         ];
 
         if (! $this->filesystem->isDirectory($packageMigrationPath)) {
@@ -66,21 +65,7 @@ class PublishMigrationsTask extends Task
      */
     protected function migrationExists(string $directory, string $fileName): bool
     {
-        // Extract the descriptive part of the migration name
-        $migrationName = substr($fileName, strpos($fileName, '_') + 1);
-
-        // Get all migration files
-        $files = $this->filesystem->files($directory);
-
-        // Check if any existing migration contains the same descriptive name
-        foreach ($files as $file) {
-            $existingName = $file->getFilename();
-            if (strpos($existingName, $migrationName) !== false) {
-                return true;
-            }
-        }
-
-        return false;
+        return $this->filesystem->glob("{$directory}/*_{$fileName}") !== [];
     }
 
     /**

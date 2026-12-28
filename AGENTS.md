@@ -1,6 +1,6 @@
 # Launch Laravel Package
 
-Laravel 12/13 scaffolding for the React-based [Launch starterkit](https://github.com/nckrtl/launch-starter-kit).
+Laravel 13 scaffolding for the React-based [Launch starterkit](https://github.com/nckrtl/launch-starter-kit).
 
 ## Public API
 
@@ -19,11 +19,25 @@ Only these setup commands are public:
 - `src/Commands/SetupCommand.php` resolves the public setup name.
 - `src/Setup/Setup.php` runs each setup's ordered task list and stops on the first failure.
 - `src/Setup/{App,Auth,Cms,MultiLanguage}/` contains small, idempotent tasks.
+- `SetupAuth` installs Keyring and the shared React account settings for both the app and Filament setups. The app setup adds the dashboard, the Filament setup adds the panel.
 - `resources/stubs/` contains backend and configuration files copied into host applications.
 - `resources/registry/` is the package-owned, self-contained shadcn registry used for React scaffolding.
 - `tests/Feature/` covers setup composition, file transformations, registry behavior, and package booting.
 
 Keep tasks idempotent. Check before modifying or registering files, return `false` with a useful error when work cannot complete, and preserve a host application's unrelated content.
+
+## Authentication
+
+Keyring is the only authentication stack. Its docs and source are in a generated application's `vendor/keyring/keyring`.
+
+- `src/Setup/Auth/KeyringPackages.php` pins `keyring/keyring` and `@keyringjs/keyring` to the same exact version. Upgrade them together.
+- Put `keyring.fresh:15m` on sensitive changes, `keyring.owner:15m` on routes that only end access, and `keyring:aal2` only on routes that demand a second factor: users with only a password get a 403 there.
+- Send sensitive requests from React with `useConfirmedAction()`, which confirms in a dialog and retries once. Never send them as Inertia visits.
+- Email addresses change through Keyring's `POST` and `DELETE /user/email`. Admin tooling uses `Keyring::withoutProtection()` with a reason.
+- `$user->keyring` runs queries, so use `withExists()` on `authenticators` in lists.
+- Generated applications need a queue worker and Laravel's scheduler. The README covers both, and says that converting a Fortify application isn't supported.
+- `config('keyring.home')` is `/dashboard` when the application has a `DashboardController`, and `/admin` with Filament alone.
+- Base UI's `Button` defaults to `type="button"`, so give submit buttons `type="submit"`.
 
 ## Project conventions
 
@@ -49,6 +63,6 @@ For scaffold changes, also run the affected public setup twice in a clean `launc
 
 ## Release workflow
 
-Pushing to `main` runs the test matrix. Once it passes, `.github/workflows/run-tests.yml` creates the next patch tag and GitHub release. After that workflow succeeds on `main`, `.github/workflows/update-changelog.yml` reads the published release notes and updates `CHANGELOG.md`; it can also be dispatched manually for recovery. Do not create a competing manual tag for a normal release.
+Pushing to `main` runs the test matrix. Once it passes, `.github/workflows/run-tests.yml` tags and releases the next patch of the line declared in its `RELEASE_LINE`, starting at `.0`. Change `RELEASE_LINE` in the pull request that starts a new minor version. After that workflow succeeds on `main`, `.github/workflows/update-changelog.yml` reads the published release notes and updates `CHANGELOG.md`; it can also be dispatched manually for recovery. Do not create a competing manual tag for a normal release.
 
 Integration tests require the `GH_PAT` repository secret to check out the private React starterkit.

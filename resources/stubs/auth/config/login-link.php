@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use {{namespace}}App;
 use Spatie\LoginLink\Http\Controllers\LoginLinkController;
 
 return [
@@ -40,8 +41,11 @@ return [
      * After a login link is clicked, we'll redirect the user to this route.
      * If it is set to `null`, we'll redirect the user to their last intended/requested url.
      * You can set it to `/`, for making redirect to the root page.
+     *
+     * The session a login link starts has proved nothing, so Keyring still asks
+     * it to confirm sensitive actions.
      */
-    'redirect_route_name' => 'dashboard',
+    'redirect_route_name' => App::getRedirectRouteAfterLogin(),
 
     /*
      * The package will register a route that points to this controller. To have fine

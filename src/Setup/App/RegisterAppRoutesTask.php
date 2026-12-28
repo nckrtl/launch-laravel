@@ -10,8 +10,6 @@ use NckRtl\Launch\Setup\Tasks\Task;
 
 class RegisterAppRoutesTask extends Task
 {
-    private const SETTINGS_REQUIRE = "require __DIR__.'/settings.php';";
-
     public function __construct(Filesystem $filesystem, ?Command $command = null)
     {
         parent::__construct($filesystem, $command);
@@ -28,16 +26,6 @@ class RegisterAppRoutesTask extends Task
         }
 
         $namespace = app()->getNamespace();
-
-        if (! $this->copyFile(
-            __DIR__.'/../../../resources/stubs/app/routes/settings.php',
-            base_path('routes/settings.php'),
-            ['{{namespace}}' => $namespace],
-        )) {
-            $this->error('Failed to copy routes/settings.php.');
-
-            return false;
-        }
 
         $contents = $this->filesystem->get($webRoutesPath);
         $updated = $this->registerWebRoutes($contents, $namespace);
@@ -60,26 +48,17 @@ class RegisterAppRoutesTask extends Task
 
     private function registerWebRoutes(string $contents, string $namespace): string
     {
-        $append = [];
-
-        if (! str_contains($contents, 'DashboardController::class')) {
-            $contents = $this->addImports($contents, [
-                $namespace.'Http\\Controllers\\DashboardController',
-                'Illuminate\\Support\\Facades\\Route',
-            ]);
-
-            $append[] = "Route::get('dashboard', [DashboardController::class, 'show'])->middleware('auth')->name('dashboard');";
-        }
-
-        if (! str_contains($contents, self::SETTINGS_REQUIRE)) {
-            $append[] = self::SETTINGS_REQUIRE;
-        }
-
-        if ($append === []) {
+        if (str_contains($contents, 'DashboardController::class')) {
             return $contents;
         }
 
-        return rtrim($contents).PHP_EOL.PHP_EOL.implode(PHP_EOL.PHP_EOL, $append).PHP_EOL;
+        $contents = $this->addImports($contents, [
+            $namespace.'Http\\Controllers\\DashboardController',
+            'Illuminate\\Support\\Facades\\Route',
+        ]);
+
+        return rtrim($contents).PHP_EOL.PHP_EOL
+            ."Route::get('dashboard', [DashboardController::class, 'show'])->middleware('auth')->name('dashboard');".PHP_EOL;
     }
 
     /**

@@ -196,43 +196,27 @@ abstract class InstallLaunchReactRegistryItemsTask extends Task
                 [
                     '@/resources/js/pages/auth/login',
                     '@/resources/js/pages/auth/register',
-                    '@/resources/js/pages/auth/two-factor-challenge',
                     '@/resources/js/actions',
                     '@/resources/js/routes',
                     '@/resources/js/pages',
                     '@/pages/auth/login',
                     '@/pages/auth/register',
-                    '@/pages/auth/two-factor-challenge',
                 ],
                 [
                     '@/routes/login',
                     '@/routes/register',
-                    '@/routes/two-factor/login',
                     '@/actions',
                     '@/routes',
                     '@/pages',
                     '@/routes/login',
                     '@/routes/register',
-                    '@/routes/two-factor/login',
                 ],
                 $contents
             );
-
-            if ($this->isTwoFactorChallengePath($path)) {
-                $normalized = str_replace('@/routes/login', '@/routes/two-factor/login', $normalized);
-            }
 
             if ($normalized !== $contents) {
                 $this->filesystem->put($path, $normalized);
             }
         }
-    }
-
-    private function isTwoFactorChallengePath(string $path): bool
-    {
-        return str_ends_with(
-            str_replace('\\', '/', $path),
-            'resources/js/pages/auth/two-factor-challenge.tsx',
-        );
     }
 }

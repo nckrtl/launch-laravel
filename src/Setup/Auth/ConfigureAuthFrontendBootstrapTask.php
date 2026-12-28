@@ -4,64 +4,29 @@ declare(strict_types=1);
 
 namespace NckRtl\Launch\Setup\Auth;
 
-use NckRtl\Launch\Setup\Tasks\Task;
+use NckRtl\Launch\Setup\Tasks\FrontendLayoutsTask;
 
-class ConfigureAuthFrontendBootstrapTask extends Task
+class ConfigureAuthFrontendBootstrapTask extends FrontendLayoutsTask
 {
-    public function run(): bool
+    protected function imports(): array
     {
-        $appPath = resource_path('js/app.tsx');
+        return [
+            'AuthLayout' => '@/components/auth-layout',
+            'SettingsLayout' => '@/components/settings-layout',
+            'SignedInLayout' => '@/components/app-layout',
+        ];
+    }
 
-        if (! $this->filesystem->exists($appPath)) {
-            $this->error('resources/js/app.tsx not found.');
-
-            return false;
-        }
-
-        $contents = $this->filesystem->get($appPath);
-        $updated = $this->ensureAuthLayoutImport($contents);
-        $updated = $this->ensureAuthLayoutResolver($updated);
-
-        if ($updated === $contents) {
-            $this->info('Auth frontend bootstrap already configured.');
-
-            return true;
-        }
-
-        $this->filesystem->put($appPath, $updated);
-        $this->info('Auth frontend bootstrap configured.');
-
-        return true;
+    protected function cases(): array
+    {
+        return [
+            '_name.startsWith("auth/")' => 'AuthLayout',
+            '_name.startsWith("settings/")' => '[SignedInLayout, SettingsLayout]',
+        ];
     }
 
     public function description(): string
     {
         return 'Configuring auth frontend bootstrap';
-    }
-
-    private function ensureAuthLayoutImport(string $contents): string
-    {
-        if (str_contains($contents, 'import AuthLayout from "@/components/auth-layout";')) {
-            return $contents;
-        }
-
-        return str_replace(
-            'import { createInertiaApp } from "@inertiajs/react";',
-            "import { createInertiaApp } from \"@inertiajs/react\";\nimport AuthLayout from \"@/components/auth-layout\";",
-            $contents,
-        );
-    }
-
-    private function ensureAuthLayoutResolver(string $contents): string
-    {
-        if (str_contains($contents, 'case _name.startsWith("auth/"):')) {
-            return $contents;
-        }
-
-        return str_replace(
-            'switch (true) {',
-            "switch (true) {\n            case _name.startsWith(\"auth/\"):\n                return AuthLayout;",
-            $contents,
-        );
     }
 }

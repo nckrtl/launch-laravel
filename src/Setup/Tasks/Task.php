@@ -6,6 +6,7 @@ namespace NckRtl\Launch\Setup\Tasks;
 
 use Illuminate\Console\Command;
 use Illuminate\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 
 abstract class Task implements TaskInterface
 {
@@ -42,6 +43,55 @@ abstract class Task implements TaskInterface
         if ($this->command) {
             $this->command->error($message);
         }
+    }
+
+    /**
+     * Run a process in the host application, streaming its output to the command.
+     */
+    protected function runProcess(Process $process, int $timeout = 300): bool
+    {
+        $process->setTimeout($timeout);
+        $process->run($this->command ? fn (string $type, string $buffer) => $this->command->line($buffer) : null);
+
+        return $process->isSuccessful();
+    }
+
+    /**
+     * Whether Composer already has the package, as the application requires it.
+     *
+     * With a version, both the requirement and the installed package must be exactly that version.
+     */
+    protected function composerPackageInstalled(string $package, ?string $version = null): bool
+    {
+        $required = $this->readJson(base_path('composer.json'));
+        $installed = $this->readJson(base_path('vendor/composer/installed.json'));
+        $constraint = $required['require'][$package] ?? $required['require-dev'][$package] ?? null;
+
+        if (! is_string($constraint) || ($version !== null && $constraint !== $version)) {
+            return false;
+        }
+
+        foreach ($installed['packages'] ?? [] as $candidate) {
+            if (($candidate['name'] ?? null) === $package) {
+                return $version === null || ltrim((string) ($candidate['version'] ?? ''), 'v') === $version;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function readJson(string $path): array
+    {
+        if (! $this->filesystem->exists($path)) {
+            return [];
+        }
+
+        $contents = json_decode($this->filesystem->get($path), true);
+
+        return is_array($contents) ? $contents : [];
     }
 
     /**

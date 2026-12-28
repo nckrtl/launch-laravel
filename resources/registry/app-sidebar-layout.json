@@ -3,17 +3,18 @@
   "name": "app-sidebar-layout",
   "dependencies": [],
   "registryDependencies": [
+    "@launch/app-content",
     "@launch/app-shell",
     "@launch/app-sidebar",
-    "@launch/app-content",
     "@launch/app-sidebar-header",
     "@launch/launch-types",
-    "@launch/sonner"
+    "@launch/sonner",
+    "@launch/use-status-toast"
   ],
   "files": [
     {
       "path": "registry/new-york-v4/blocks/app-sidebar-layout.tsx",
-      "content": "import { AppContent } from \"@/components/app-content\";\nimport { AppShell } from \"@/components/app-shell\";\nimport { AppSidebar } from \"@/components/app-sidebar\";\nimport { AppSidebarHeader } from \"@/components/app-sidebar-header\";\nimport { Toaster } from \"@/components/ui/sonner\";\nimport type { AppLayoutProps } from \"@/lib/types\";\n\nexport default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayoutProps) {\n    return (\n        <AppShell variant=\"sidebar\">\n            <AppSidebar />\n            <AppContent variant=\"sidebar\" className=\"overflow-x-hidden\">\n                <AppSidebarHeader breadcrumbs={breadcrumbs} />\n                {children}\n                <Toaster position=\"bottom-center\" richColors />\n            </AppContent>\n        </AppShell>\n    );\n}\n",
+      "content": "import { AppContent } from \"@/components/app-content\";\nimport { AppShell } from \"@/components/app-shell\";\nimport { AppSidebar } from \"@/components/app-sidebar\";\nimport { AppSidebarHeader } from \"@/components/app-sidebar-header\";\nimport { Toaster } from \"@/components/ui/sonner\";\nimport { useStatusToast } from \"@/hooks/use-status-toast\";\nimport type { AppLayoutProps } from \"@/lib/types\";\n\nexport default function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayoutProps) {\n    useStatusToast();\n\n    return (\n        <AppShell variant=\"sidebar\">\n            <AppSidebar />\n            <AppContent variant=\"sidebar\" className=\"overflow-x-hidden\">\n                <AppSidebarHeader breadcrumbs={breadcrumbs} />\n                {children}\n                <Toaster position=\"bottom-center\" richColors />\n            </AppContent>\n        </AppShell>\n    );\n}\n",
       "type": "registry:block"
     }
   ],

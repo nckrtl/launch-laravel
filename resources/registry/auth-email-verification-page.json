@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-email-verification-page",
+  "dependencies": [
+    "@inertiajs/react"
+  ],
+  "registryDependencies": [
+    "@launch/auth-layout",
+    "@launch/button",
+    "@launch/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/pages/auth/email-verification.tsx",
+      "target": "resources/js/pages/auth/email-verification.tsx",
+      "content": "import { Form, Head } from \"@inertiajs/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\ntype Props = {\n    email: string;\n    url: string;\n    expires: string;\n    signature: string;\n};\n\nexport default function EmailVerification({ email, url, expires, signature }: Props) {\n    return (\n        <>\n            <Head title=\"Verify email\" />\n\n            <Form\n                action={url}\n                method=\"post\"\n                transform={(data) => ({ ...data, expires, signature })}\n            >\n                {({ processing }) => (\n                    <div className=\"space-y-6 text-center text-sm text-muted-foreground\">\n                        <p>Confirm that {email} is your email address.</p>\n                        <Button type=\"submit\" className=\"w-full\" disabled={processing}>\n                            {processing && <Spinner />}\n                            Verify email address\n                        </Button>\n                    </div>\n                )}\n            </Form>\n        </>\n    );\n}\n\nEmailVerification.layout = {\n    title: \"Verify email\",\n    description: \"One more step to finish setting up your account\",\n};\n",
+      "type": "registry:file"
+    }
+  ],
+  "type": "registry:block"
+}

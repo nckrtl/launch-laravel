@@ -23,7 +23,7 @@ npm run build
 </code-snippet>
 @endverbatim
 
-The app setup installs Fortify, passkeys, two-factor confirmation, login links, React authentication pages, dashboard and settings pages, controllers, and feature tests.
+The app setup installs Keyring authentication (passwords, passkeys, authenticator apps and recovery codes), login links, React authentication pages, dashboard and settings pages, controllers, and feature tests.
 
 The app setup adds the `dashboard` route to `routes/web.php` and writes the settings routes to `routes/settings.php`. Declare new routes in these route files and give each route a dotted name, such as `settings.profile.edit`.
 
@@ -39,7 +39,20 @@ npm run build
 </code-snippet>
 @endverbatim
 
-The Filament setup includes authentication, the Filament 5 panel provider, user management, profile editing, passkey management, and two-factor management.
+The Filament setup includes the same Keyring authentication and React account settings, the Filament 5 panel provider, user management, and profile editing. Its home page is `/admin` unless the application has a dashboard.
+
+- `make:filament-user` leaves the address unverified, and unverified users can't sign in. Verify it with `markEmailAsVerified()`.
+- Outside the `local` environment, the `User` model needs a `FilamentUser` policy of its own. Never write one that allows everyone.
+
+### Authentication
+
+Keyring is the only authentication stack. Its documentation is in `vendor/keyring/keyring/docs`.
+
+- Put `keyring.fresh:15m` on routes that make sensitive changes, and `keyring.owner:15m` on routes that only end access. Use `keyring:aal2` only where a second factor is demanded: users with only a password get a 403.
+- Send requests to those routes from React with `useConfirmedAction()` from `@/components/action-confirmation-provider`. It asks the user to confirm in a dialog and retries the request once. An Inertia form would lose its body.
+- Never write `email` or `password` on a user directly. Email changes go through `POST /user/email`, and password changes through `PUT /user/password`.
+- Run a queue worker for security emails, and Laravel's scheduler for Keyring's daily pruning.
+- An application that uses another authentication package can't be converted by running a setup.
 
 ### Multilanguage setup
 

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "manage-authenticators",
+  "dependencies": [
+    "@inertiajs/react",
+    "lucide-react",
+    "sonner"
+  ],
+  "registryDependencies": [
+    "@launch/add-authenticator-app",
+    "@launch/add-passkey",
+    "@launch/authenticator-item",
+    "@launch/heading",
+    "@launch/recovery-codes"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/components/manage-authenticators.tsx",
+      "content": "import { router } from \"@inertiajs/react\";\nimport { KeyRound, Smartphone } from \"lucide-react\";\nimport { type ReactNode, useState } from \"react\";\nimport { toast } from \"sonner\";\nimport AddAuthenticatorApp from \"@/components/add-authenticator-app\";\nimport AddPasskey from \"@/components/add-passkey\";\nimport AuthenticatorItem, { type SettingsAuthenticator } from \"@/components/authenticator-item\";\nimport Heading from \"@/components/heading\";\nimport RecoveryCodes from \"@/components/recovery-codes\";\n\nexport type Props = {\n    authenticators: SettingsAuthenticator[];\n    hasPassword: boolean;\n    asksPasswordToAdd: boolean;\n};\n\nconst isStored = (\n    authenticator: SettingsAuthenticator,\n): authenticator is SettingsAuthenticator & { id: string } => authenticator.id !== null;\n\nexport default function ManageAuthenticators({\n    authenticators,\n    hasPassword,\n    asksPasswordToAdd,\n}: Props) {\n    // Only ever in this page's memory, so a reload can't show them again.\n    const [issuedCodes, setIssuedCodes] = useState<string[] | null>(null);\n    const stored = authenticators.filter(isStored);\n    const secondFactors = stored.filter(({ factor }) => factor === \"totp\" || factor === \"passkey\");\n    const recovery = stored.find(({ factor }) => factor === \"recovery\");\n\n    const changed = (message: string, recoveryCodes?: string[]) => {\n        toast.success(message);\n\n        if (recoveryCodes?.length) {\n            setIssuedCodes(recoveryCodes);\n        }\n\n        router.reload();\n    };\n\n    const list = (factor: string, icon: ReactNode, empty: string) => {\n        const items = secondFactors.filter((authenticator) => authenticator.factor === factor);\n\n        return (\n            <div className=\"overflow-hidden rounded-lg border border-border\">\n                {items.map((authenticator) => (\n                    <AuthenticatorItem\n                        key={authenticator.id}\n                        authenticator={authenticator}\n                        icon={icon}\n                        asksPasswordToRemove={hasPassword && secondFactors.length === 1}\n                    />\n                ))}\n                {items.length === 0 && (\n                    <p className=\"p-4 text-sm text-muted-foreground\">{empty}</p>\n                )}\n            </div>\n        );\n    };\n\n    return (\n        <>\n            <div className=\"space-y-6\">\n                <Heading\n                    variant=\"small\"\n                    title=\"Authenticator apps\"\n                    description=\"Sign in with a code from your phone after your password\"\n                />\n                {list(\n                    \"totp\",\n                    <Smartphone className=\"size-5\" />,\n                    \"You haven't added an authenticator app.\",\n                )}\n                <AddAuthenticatorApp asksPassword={asksPasswordToAdd} onAdded={changed} />\n            </div>\n\n            <div className=\"space-y-6\">\n                <Heading\n                    variant=\"small\"\n                    title=\"Passkeys\"\n                    description=\"Sign in with your device instead of a password\"\n                />\n                {list(\"passkey\", <KeyRound className=\"size-5\" />, \"You haven't added a passkey.\")}\n                <AddPasskey asksPassword={asksPasswordToAdd} onAdded={changed} />\n            </div>\n\n            {(secondFactors.length > 0 || issuedCodes) && (\n                <div className=\"space-y-6\">\n                    <Heading\n                        variant=\"small\"\n                        title=\"Recovery codes\"\n                        description=\"Get back in when you lose your authenticator app or passkey\"\n                    />\n                    <RecoveryCodes\n                        current={recovery}\n                        issued={issuedCodes}\n                        onDismissed={() => setIssuedCodes(null)}\n                        onReplaced={changed}\n                    />\n                </div>\n            )}\n        </>\n    );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

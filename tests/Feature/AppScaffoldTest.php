@@ -6,6 +6,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Route;
 use NckRtl\Launch\Setup\App\CopyAppControllersTask;
 use NckRtl\Launch\Setup\App\RegisterAppRoutesTask;
+use NckRtl\Launch\Setup\Auth\RegisterSettingsRoutesTask;
 use NckRtl\Launch\Setup\SetupApp;
 
 describe('app scaffold', function () {
@@ -24,17 +25,8 @@ describe('app scaffold', function () {
                 ->not->toContain('$routePrefix');
         }
 
-        expect("{$packageRoot}/resources/stubs/app/routes/settings.php")->toBeFile()
+        expect("{$packageRoot}/resources/stubs/auth/routes/settings.php")->toBeFile()
             ->and("{$packageRoot}/src/Setup/Tasks/GenerateRoutesTask.php")->not->toBeFile();
-    });
-
-    it('ships a Vite configuration without Agentation or artisan runners', function () {
-        $viteConfig = file_get_contents(dirname(__DIR__, 2).'/resources/stubs/app/vite.config.ts');
-
-        expect($viteConfig)
-            ->toContain('defineLaunchConfig(')
-            ->not->toContain('agentation')
-            ->not->toContain('artisan');
     });
 
     it('defaults to the system appearance and keeps a stored choice', function () {
@@ -89,13 +81,19 @@ PHP;
         app()->setBasePath($temporaryBasePath);
 
         try {
-            $task = new RegisterAppRoutesTask($filesystem);
+            $tasks = [new RegisterSettingsRoutesTask($filesystem), new RegisterAppRoutesTask($filesystem)];
 
-            expect($task->run())->toBeTrue();
+            foreach ($tasks as $task) {
+                expect($task->run())->toBeTrue();
+            }
+
             $firstRun = $filesystem->get("{$temporaryBasePath}/routes/web.php");
 
-            expect($task->run())->toBeTrue()
-                ->and($filesystem->get("{$temporaryBasePath}/routes/web.php"))->toBe($firstRun);
+            foreach ($tasks as $task) {
+                expect($task->run())->toBeTrue();
+            }
+
+            expect($filesystem->get("{$temporaryBasePath}/routes/web.php"))->toBe($firstRun);
 
             expect($firstRun)
                 ->toContain(implode(PHP_EOL, [
@@ -125,13 +123,10 @@ PHP;
                 'dashboard' => ['GET', 'dashboard', 'DashboardController@show', ['web', 'auth']],
                 'settings.profile.edit' => ['GET', 'settings/profile', 'Settings\\ProfileController@edit', ['web', 'auth']],
                 'settings.profile.update' => ['PATCH', 'settings/profile', 'Settings\\ProfileController@update', ['web', 'auth']],
-                'settings.profile.destroy' => ['DELETE', 'settings/profile', 'Settings\\ProfileController@destroy', ['web', 'auth']],
+                'settings.profile.destroy' => ['DELETE', 'settings/profile', 'Settings\\ProfileController@destroy', ['web', 'auth', 'keyring.fresh:15m']],
                 'settings.security.edit' => ['GET', 'settings/security', 'Settings\\SecurityController@edit', ['web', 'auth', 'verified']],
-                'settings.security.update' => ['PUT', 'settings/security', 'Settings\\SecurityController@update', ['web', 'auth']],
                 'settings.password.edit' => ['GET', 'settings/password', 'Settings\\PasswordController@edit', ['web', 'auth']],
-                'settings.password.update' => ['PUT', 'settings/password', 'Settings\\PasswordController@update', ['web', 'auth']],
                 'settings.appearance.edit' => ['GET', 'settings/appearance', 'Settings\\AppearanceController@edit', ['web', 'auth']],
-                'two-factor.show' => ['GET', 'settings/two-factor', 'Settings\\TwoFactorAuthenticationController@show', ['web', 'auth', 'verified']],
             ];
 
             foreach ($expected as $name => [$method, $uri, $action, $middleware]) {
@@ -159,6 +154,7 @@ PHP;
 
         try {
             expect((new RegisterAppRoutesTask($filesystem))->run())->toBeFalse()
+                ->and((new RegisterSettingsRoutesTask($filesystem))->run())->toBeFalse()
                 ->and("{$temporaryBasePath}/routes/settings.php")->not->toBeFile();
         } finally {
             app()->setBasePath($originalBasePath);

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-email-change-page",
+  "dependencies": [
+    "@inertiajs/react"
+  ],
+  "registryDependencies": [
+    "@launch/auth-layout",
+    "@launch/button",
+    "@launch/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/pages/auth/email-change.tsx",
+      "target": "resources/js/pages/auth/email-change.tsx",
+      "content": "import { Form, Head } from \"@inertiajs/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\ntype Props = {\n    action: \"confirm\" | \"revert\";\n    url: string;\n    token: string;\n};\n\nexport default function EmailChange({ action, url, token }: Props) {\n    const isConfirming = action === \"confirm\";\n\n    return (\n        <>\n            <Head title=\"Change email address\" />\n\n            <Form action={url} method=\"post\" transform={(data) => ({ ...data, token })}>\n                {({ processing }) => (\n                    <div className=\"space-y-6 text-center text-sm text-muted-foreground\">\n                        <p>\n                            {isConfirming\n                                ? \"Confirm that you want to change the email address of your account.\"\n                                : \"Keep your old email address. This signs you out everywhere, and you'll be asked to reset your password.\"}\n                        </p>\n                        <Button type=\"submit\" className=\"w-full\" disabled={processing}>\n                            {processing && <Spinner />}\n                            {isConfirming ? \"Confirm the change\" : \"Undo the change\"}\n                        </Button>\n                    </div>\n                )}\n            </Form>\n        </>\n    );\n}\n\nEmailChange.layout = {\n    title: \"Change email address\",\n    description: \"You opened a link from one of our emails\",\n};\n",
+      "type": "registry:file"
+    }
+  ],
+  "type": "registry:block"
+}
