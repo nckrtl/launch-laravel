@@ -2,6 +2,18 @@
 
 All notable changes to `launch-laravel` will be documented in this file.
 
+## v0.3.11 - 2026-12-28
+
+### What's Changed
+
+* Make the starter kit integration workflow pass on PHP 8.5 by @orbit-nckrtl\[bot\] in https://github.com/nckrtl/launch-laravel/pull/14
+
+### New Contributors
+
+* @orbit-nckrtl\[bot\] made their first contribution in https://github.com/nckrtl/launch-laravel/pull/14
+
+**Full Changelog**: https://github.com/nckrtl/launch-laravel/compare/v0.3.10...v0.3.11
+
 ## v0.3.10 - 2026-10-03
 
 ### What's Changed
