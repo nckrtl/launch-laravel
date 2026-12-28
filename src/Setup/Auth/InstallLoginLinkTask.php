@@ -26,20 +26,15 @@ class InstallLoginLinkTask extends Task
      */
     public function run(): bool
     {
-        $this->info('Installing spatie/laravel-login-link via Composer...');
+        if ($this->composerPackageInstalled('spatie/laravel-login-link')) {
+            $this->info('spatie/laravel-login-link is already installed.');
 
-        $process = new Process(['composer', 'require', 'spatie/laravel-login-link', '--dev'], base_path());
-        $process->setTimeout(300); // 5 minutes timeout
-
-        if ($this->command) {
-            $process->run(function ($type, $buffer) {
-                $this->command->line($buffer);
-            });
-        } else {
-            $process->run();
+            return true;
         }
 
-        if (! $process->isSuccessful()) {
+        $process = new Process(['composer', 'require', 'spatie/laravel-login-link', '--dev'], base_path());
+
+        if (! $this->runProcess($process)) {
             $this->error('Failed to install spatie/laravel-login-link: '.$process->getErrorOutput());
 
             return false;

@@ -28,7 +28,7 @@ class CopyLoginLinkConfigTask extends Task
         $configStubPath = __DIR__.'/../../../resources/stubs/auth/config/login-link.php';
         $configDestPath = config_path('login-link.php');
 
-        if (! $this->copyFile($configStubPath, $configDestPath)) {
+        if (! $this->copyFile($configStubPath, $configDestPath, ['{{namespace}}' => app()->getNamespace()])) {
             $this->error('Failed to copy login-link config.');
 
             return false;

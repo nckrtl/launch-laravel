@@ -31,9 +31,11 @@ class CopyCmsFilesTask extends Task
         $mappings = [
             'app/Filament' => app_path('Filament'),
             'app/Http/Middleware' => app_path('Http/Middleware'),
+            'app/Http/Responses' => app_path('Http/Responses'),
             'app/Resources' => app_path('Filament/Resources'),
             'resources/css' => resource_path('css'),
             'resources/views' => resource_path('views'),
+            'tests' => base_path('tests'),
         ];
 
         $replacements = [

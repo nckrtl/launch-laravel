@@ -20,9 +20,9 @@ class UpdateUsersMigrationTask extends Task
         $path = database_path('migrations/0001_01_01_000000_create_users_table.php');
 
         if (! $this->filesystem->exists($path)) {
-            $this->info('Users migration not found. Skipping last_login_at column.');
+            $this->error("Users migration not found at {$path}.");
 
-            return true;
+            return false;
         }
 
         $contents = $this->filesystem->get($path);

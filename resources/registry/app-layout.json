@@ -3,8 +3,9 @@
   "name": "app-layout",
   "dependencies": [],
   "registryDependencies": [
+    "@launch/action-confirmation-provider",
     "@launch/app-sidebar-layout",
-    "@launch/app-header-layout"
+    "@launch/launch-types"
   ],
   "files": [
     {

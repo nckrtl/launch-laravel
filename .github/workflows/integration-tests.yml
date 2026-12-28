@@ -69,9 +69,9 @@ jobs:
           # repositories and @dev constraints in its own composer.json, and launch:setup
           # calls Composer again, so the repository must stay configured for the whole job.
           repository="$(jq -nc --arg url "$GITHUB_WORKSPACE/launch-laravel" \
-            '{type: "path", url: $url, options: {symlink: true, versions: {"nckrtl/launch-laravel": "0.3.999"}}}')"
+            '{type: "path", url: $url, options: {symlink: true, versions: {"nckrtl/launch-laravel": "0.4.999"}}}')"
           composer config --global repositories.launch-laravel "$repository"
-          composer require 'nckrtl/launch-laravel:^0.3' --with-all-dependencies --prefer-dist --no-interaction
+          composer require 'nckrtl/launch-laravel:^0.4' --with-all-dependencies --prefer-dist --no-interaction
 
       - name: Verify the package under test is installed
         working-directory: starterkit
@@ -97,9 +97,14 @@ jobs:
 
       - name: Run setup twice
         working-directory: starterkit
+        shell: bash
         run: |
           php artisan launch:setup ${{ matrix.setup }}
+          first="$(git add --all && git write-tree)"
           php artisan launch:setup ${{ matrix.setup }}
+          # The second run must leave everything as the first one left it.
+          second="$(git add --all && git write-tree)"
+          git diff --exit-code "$first" "$second"
 
       - name: Verify setup kept the package under test
         working-directory: starterkit
@@ -112,9 +117,11 @@ jobs:
         run: |
           case "${{ matrix.setup }}" in
             app)
-              test -f app/Providers/FortifyServiceProvider.php
-              test -f config/passkeys.php
+              test -f app/Providers/KeyringServiceProvider.php
+              test -f config/keyring.php
+              grep -q "'home' => '/dashboard'" config/keyring.php
               test -f resources/js/pages/auth/login.tsx
+              test -f resources/js/pages/auth/confirm.tsx
               test -f resources/js/pages/Dashboard.tsx
               test -f resources/js/pages/settings/security.tsx
               ;;
@@ -122,7 +129,13 @@ jobs:
               test -f app/Providers/Filament/AdminPanelProvider.php
               test -f app/Filament/Pages/Auth/EditProfile.php
               test -f app/Http/Middleware/AuthenticateFilament.php
-              test -f resources/views/filament/user-security/passkeys.blade.php
+              test -f app/Http/Responses/PanelLoginResponse.php
+              test -f app/Providers/KeyringServiceProvider.php
+              grep -q "'home' => '/admin'" config/keyring.php
+              test -f resources/js/pages/settings/profile.tsx
+              test -f resources/js/pages/settings/security.tsx
+              test -f resources/js/pages/settings/appearance.tsx
+              test ! -e resources/js/pages/Dashboard.tsx
               ;;
             multilanguage)
               test -f lang/en.json
@@ -135,6 +148,15 @@ jobs:
       - name: Build frontend
         working-directory: starterkit
         run: bun run build
+
+      - name: Check generated frontend
+        if: matrix.setup != 'multilanguage'
+        working-directory: starterkit
+        run: |
+          bunx tsc --noEmit
+          bunx vp check resources/js
+          # Vitest starts a Vite server, which laravel-vite-plugin refuses to do in CI.
+          LARAVEL_BYPASS_ENV_CHECK=1 bunx vp test run resources/js
 
       - name: Run migrations and tests
         working-directory: starterkit

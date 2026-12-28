@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-device-report-page",
+  "dependencies": [
+    "@inertiajs/react"
+  ],
+  "registryDependencies": [
+    "@launch/auth-layout",
+    "@launch/button",
+    "@launch/spinner"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/pages/auth/device-report.tsx",
+      "target": "resources/js/pages/auth/device-report.tsx",
+      "content": "import { Form, Head } from \"@inertiajs/react\";\nimport { Button } from \"@/components/ui/button\";\nimport { Spinner } from \"@/components/ui/spinner\";\n\ntype Props = {\n    device: string;\n    url: string;\n    expires: string;\n    signature: string;\n};\n\nexport default function DeviceReport({ device, url, expires, signature }: Props) {\n    return (\n        <>\n            <Head title=\"Report a device\" />\n\n            <Form\n                action={url}\n                method=\"post\"\n                transform={(data) => ({ ...data, expires, signature })}\n            >\n                {({ processing }) => (\n                    <div className=\"space-y-6 text-center text-sm text-muted-foreground\">\n                        <p>If you don't recognise {device}, sign it out of your account.</p>\n                        <Button type=\"submit\" className=\"w-full\" disabled={processing}>\n                            {processing && <Spinner />}\n                            Sign that device out\n                        </Button>\n                    </div>\n                )}\n            </Form>\n        </>\n    );\n}\n\nDeviceReport.layout = {\n    title: \"This wasn't me\",\n    description: \"Sign out a device you don't recognise\",\n};\n",
+      "type": "registry:file"
+    }
+  ],
+  "type": "registry:block"
+}

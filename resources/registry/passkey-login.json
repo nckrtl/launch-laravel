@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "passkey-login",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "@launch/button",
+    "@launch/input-error",
+    "@launch/separator",
+    "@launch/spinner",
+    "@launch/use-error-toast"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/components/passkey-login.tsx",
+      "content": "import { usePasskeyLogin } from \"@keyringjs/keyring/react\";\nimport { KeyRound } from \"lucide-react\";\nimport InputError from \"@/components/input-error\";\nimport { Button } from \"@/components/ui/button\";\nimport { Separator } from \"@/components/ui/separator\";\nimport { Spinner } from \"@/components/ui/spinner\";\nimport { useErrorToast } from \"@/hooks/use-error-toast\";\n\ntype Props = {\n    /** Whether \"remember me\" is ticked, read when the passkey is used. */\n    remember: () => boolean;\n};\n\n/**\n * Also offers passkeys in the autofill of an email field with\n * autoComplete=\"username webauthn\".\n */\nexport default function PasskeyLogin({ remember }: Props) {\n    const { supported, processing, error, signIn } = usePasskeyLogin({ autofill: true, remember });\n\n    useErrorToast(error);\n\n    if (!supported) {\n        return null;\n    }\n\n    return (\n        <div>\n            <div className=\"grid gap-2\">\n                <Button\n                    type=\"button\"\n                    variant=\"outline\"\n                    className=\"w-full\"\n                    onClick={() => signIn()}\n                    disabled={processing}\n                >\n                    {processing ? <Spinner /> : <KeyRound className=\"size-4\" />}\n                    Sign in with a passkey\n                </Button>\n                {error && <InputError message={error} className=\"text-center\" />}\n            </div>\n\n            <div className=\"relative my-6\">\n                <div className=\"absolute inset-0 flex items-center\">\n                    <Separator className=\"w-full\" />\n                </div>\n                <div className=\"relative flex justify-center text-xs uppercase\">\n                    <span className=\"bg-background px-2 text-muted-foreground\">\n                        Or continue with email\n                    </span>\n                </div>\n            </div>\n        </div>\n    );\n}\n",
+      "type": "registry:component"
+    }
+  ],
+  "type": "registry:component"
+}

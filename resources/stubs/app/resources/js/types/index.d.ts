@@ -40,10 +40,4 @@ export interface User {
 }
 
 export type BreadcrumbItemType = BreadcrumbItem;
-export type {
-    AppLayoutProps,
-    AuthLayoutProps,
-    Passkey,
-    TwoFactorSecretKey,
-    TwoFactorSetupData,
-} from "@/lib/types";
+export type { AppLayoutProps, AuthLayoutProps } from "@/lib/types";

@@ -4,173 +4,192 @@ declare(strict_types=1);
 
 namespace NckRtl\Launch\Setup\Auth;
 
-use Illuminate\Console\Command;
-use Illuminate\Filesystem\Filesystem;
 use NckRtl\Launch\Setup\Tasks\Task;
+use ParseError;
+use PhpToken;
 
 class UpdateUserModelTask extends Task
 {
-    /**
-     * Create a new task instance.
-     *
-     * @return void
-     */
-    public function __construct(Filesystem $filesystem, ?Command $command = null)
-    {
-        parent::__construct($filesystem, $command);
-    }
+    private const string CLASS_DECLARATION = '/^((?:final\s+)?class\s+User\s+extends\s+Authenticatable)(?:\s+implements\s+([^{]+?))?(\s*\{)/m';
 
-    /**
-     * Run the task.
-     */
+    private const string INTERFACE = 'Illuminate\\Contracts\\Auth\\MustVerifyEmail';
+
+    private const string TRAIT = 'Keyring\\Concerns\\HasKeyring';
+
     public function run(): bool
     {
-        $userModelPath = app_path('Models/User.php');
+        $path = app_path('Models/User.php');
 
-        if (! $this->filesystem->exists($userModelPath)) {
-            $this->error('User model not found at '.$userModelPath);
+        if (! $this->filesystem->exists($path)) {
+            $this->error('User model not found at '.$path);
 
             return false;
         }
 
-        $content = $this->filesystem->get($userModelPath);
+        $contents = $this->filesystem->get($path);
+        $updated = $this->adapt($contents);
 
-        $content = $this->ensureUseStatement($content, 'Laravel\\Fortify\\TwoFactorAuthenticatable');
-        $content = $this->ensureUseStatement($content, 'Laravel\\Passkeys\\Contracts\\PasskeyUser');
-        $content = $this->ensureUseStatement($content, 'Laravel\\Passkeys\\PasskeyAuthenticatable');
+        if ($updated === null) {
+            $this->error("Could not adapt {$path}. Make the User model extend Authenticatable, implement ".self::INTERFACE.' and use '.self::TRAIT.', then run this setup again.');
 
-        if (! str_contains($content, 'implements PasskeyUser')) {
-            $content = preg_replace(
-                '/class User extends Authenticatable/',
-                'class User extends Authenticatable implements PasskeyUser',
-                $content,
-                1
-            ) ?? $content;
+            return false;
         }
 
-        $content = $this->ensureTrait($content, 'TwoFactorAuthenticatable');
-        $content = $this->ensureTrait($content, 'PasskeyAuthenticatable');
-        $content = $this->normalizeAuthenticationImports($content);
-        $content = $this->normalizeAuthenticationTraits($content);
-
-        // Add two_factor fields to hidden array if not present
-        if (! str_contains($content, 'two_factor_secret')) {
-            $content = preg_replace(
-                "/'password',/",
-                "'password',\n        'two_factor_secret',\n        'two_factor_recovery_codes',",
-                $content
-            );
-        }
-        $content = $this->normalizeHiddenAttribute($content);
-
-        // Add two_factor_confirmed_at to casts if not present
-        if (! str_contains($content, 'two_factor_confirmed_at')) {
-            // Try to add to casts method
-            if (preg_match('/protected function casts\(\)[^{]*\{[^}]*return\s*\[/s', $content)) {
-                $content = preg_replace(
-                    "/(protected function casts\(\)[^{]*\{[^}]*return\s*\[)/s",
-                    "$1\n            'two_factor_confirmed_at' => 'datetime',",
-                    $content
-                );
-            }
-        }
-
-        if ($this->filesystem->put($userModelPath, $content) === false) {
+        if ($updated !== $contents && $this->filesystem->put($path, $updated) === false) {
             $this->error('Failed to update User model.');
 
             return false;
         }
 
-        $this->info('User model updated with authentication traits.');
+        $this->info('User model uses Keyring.');
 
         return true;
     }
 
-    private function ensureUseStatement(string $content, string $class): string
+    public function description(): string
     {
-        if (str_contains($content, "use {$class};")) {
-            return $content;
-        }
-
-        if (preg_match_all('/^use [^;]+;/m', $content, $matches, PREG_OFFSET_CAPTURE)) {
-            $lastUse = end($matches[0]);
-            $insertPosition = $lastUse[1] + strlen($lastUse[0]);
-
-            return substr($content, 0, $insertPosition)."\nuse {$class};".substr($content, $insertPosition);
-        }
-
-        return $content;
-    }
-
-    private function ensureTrait(string $content, string $trait): string
-    {
-        if (preg_match('/class User[^{]*\{[^}]*use ([^;]+);/s', $content, $matches)) {
-            $traits = array_map('trim', explode(',', $matches[1]));
-
-            if (in_array($trait, $traits, true)) {
-                return $content;
-            }
-
-            $traits[] = $trait;
-
-            return str_replace('use '.$matches[1].';', 'use '.implode(', ', $traits).';', $content);
-        }
-
-        return preg_replace(
-            '/(class User[^{]*\{)/',
-            "$1\n    use {$trait};\n",
-            $content,
-            1
-        ) ?? $content;
-    }
-
-    private function normalizeAuthenticationImports(string $content): string
-    {
-        $imports = [
-            'Laravel\\Fortify\\TwoFactorAuthenticatable',
-            'Laravel\\Passkeys\\Contracts\\PasskeyUser',
-            'Laravel\\Passkeys\\PasskeyAuthenticatable',
-        ];
-
-        foreach ($imports as $import) {
-            $content = preg_replace('/^use '.preg_quote($import, '/').';\\n/m', '', $content) ?? $content;
-        }
-
-        $block = implode('', array_map(fn (string $import): string => "use {$import};\n", $imports));
-
-        return preg_replace(
-            '/^use Illuminate\\\\Notifications\\\\Notifiable;\\n/m',
-            "use Illuminate\\Notifications\\Notifiable;\n".$block,
-            $content,
-            1
-        ) ?? $content;
-    }
-
-    private function normalizeAuthenticationTraits(string $content): string
-    {
-        return preg_replace(
-            '/^    use HasFactory, Notifiable[^;]*;$/m',
-            '    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;',
-            $content,
-            1
-        ) ?? $content;
-    }
-
-    private function normalizeHiddenAttribute(string $content): string
-    {
-        return preg_replace(
-            '/#\[Hidden\(\[[\s\S]*?\]\)\]/',
-            "#[Hidden([\n    'password',\n    'two_factor_secret',\n    'two_factor_recovery_codes',\n    'remember_token',\n])]",
-            $content,
-            1
-        ) ?? $content;
+        return 'Adding Keyring to the User model';
     }
 
     /**
-     * Get the task description.
+     * The model with Keyring's trait and verified emails, or null when it isn't
+     * a model this task recognises.
      */
-    public function description(): string
+    private function adapt(string $contents): ?string
     {
-        return 'Updating User model with TwoFactorAuthenticatable trait';
+        if (preg_match(self::CLASS_DECLARATION, $contents) !== 1) {
+            return null;
+        }
+
+        foreach ([self::INTERFACE, self::TRAIT] as $class) {
+            $contents = $this->import($contents, $class);
+
+            if ($contents === null) {
+                return null;
+            }
+        }
+
+        $contents = (string) preg_replace_callback(self::CLASS_DECLARATION, function (array $matches): string {
+            $interfaces = array_filter(array_map(trim(...), explode(',', $matches[2])));
+
+            if (! in_array('MustVerifyEmail', $interfaces, true)) {
+                $interfaces[] = 'MustVerifyEmail';
+            }
+
+            return $matches[1].' implements '.implode(', ', $interfaces).$matches[3];
+        }, $contents, 1);
+
+        $contents = $this->useTrait($contents);
+
+        try {
+            PhpToken::tokenize($contents, TOKEN_PARSE);
+        } catch (ParseError) {
+            return null;
+        }
+
+        return $contents;
+    }
+
+    /**
+     * Import the class in alphabetical order, or null when its short name is
+     * already taken by another import.
+     */
+    private function import(string $contents, string $class): ?string
+    {
+        $shortName = class_basename($class);
+        $line = "use {$class};";
+
+        // Laravel's own model has the interface commented out.
+        $contents = (string) preg_replace('/^\/\/\s*'.preg_quote($line, '/').'\R/m', '', $contents);
+
+        preg_match_all('/^use\s+([^;(]+);/m', $contents, $imports, PREG_OFFSET_CAPTURE | PREG_SET_ORDER);
+
+        foreach ($imports as $import) {
+            if ($import[1][0] === $class) {
+                return $contents;
+            }
+
+            if (preg_match('/(?:\\\\|\s)'.$shortName.'$/', $import[1][0]) === 1) {
+                return null;
+            }
+        }
+
+        if ($imports === []) {
+            return null;
+        }
+
+        foreach ($imports as $import) {
+            if (strcasecmp($import[1][0], $class) > 0) {
+                return substr_replace($contents, $line."\n", $import[0][1], 0);
+            }
+        }
+
+        $last = $imports[array_key_last($imports)];
+
+        return substr_replace($contents, "\n".$line, $last[0][1] + strlen($last[0][0]), 0);
+    }
+
+    private function useTrait(string $contents): string
+    {
+        $statement = $this->traitStatement($contents);
+
+        if ($statement !== null && preg_match('/\bHasKeyring\b/', $statement['names']) === 1) {
+            return $contents;
+        }
+
+        if ($statement !== null) {
+            $traits = array_map(trim(...), explode(',', (string) preg_replace('/^use\s+/', '', $statement['names'])));
+            $position = array_find_key($traits, fn (string $trait): bool => strcasecmp($trait, 'HasKeyring') > 0) ?? count($traits);
+            array_splice($traits, $position, 0, 'HasKeyring');
+
+            return substr_replace($contents, 'use '.implode(', ', $traits), $statement['start'], strlen($statement['names']));
+        }
+
+        return (string) preg_replace(self::CLASS_DECLARATION, "\$0\n    use HasKeyring;\n", $contents, 1);
+    }
+
+    /**
+     * The model's first plain `use A, B;` statement, or the one that already
+     * has Keyring's trait.
+     *
+     * @return array{names: string, start: int}|null
+     */
+    private function traitStatement(string $contents): ?array
+    {
+        preg_match(self::CLASS_DECLARATION, $contents, $class, PREG_OFFSET_CAPTURE);
+        $bodyStart = $class[0][1] + strlen($class[0][0]);
+        $depth = 0;
+        $start = null;
+        $first = null;
+
+        foreach (PhpToken::tokenize($contents) as $token) {
+            if ($token->pos < $bodyStart) {
+                continue;
+            }
+
+            if ($token->text === '{' || $token->is([T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES])) {
+                $depth++;
+                $start = null;
+            } elseif ($token->text === '}') {
+                $depth--;
+            } elseif ($depth === 0 && $token->is(T_USE)) {
+                $start = $token->pos;
+            } elseif ($depth === 0 && $token->text === ';' && $start !== null) {
+                $statement = ['names' => substr($contents, $start, $token->pos - $start), 'start' => $start];
+
+                if (preg_match('/\bHasKeyring\b/', $statement['names']) === 1) {
+                    return $statement;
+                }
+
+                $first ??= $statement;
+                $start = null;
+            }
+
+            if ($depth < 0) {
+                break;
+            }
+        }
+
+        return $first;
     }
 }

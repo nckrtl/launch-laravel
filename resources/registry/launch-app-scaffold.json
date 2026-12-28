@@ -4,9 +4,6 @@
   "dependencies": [],
   "registryDependencies": [
     "@launch/dashboard-page",
-    "@launch/settings-profile-page",
-    "@launch/settings-security-page",
-    "@launch/settings-appearance-page",
     "@launch/breadcrumb",
     "@launch/dropdown-menu",
     "@launch/input",

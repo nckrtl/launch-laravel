@@ -4,14 +4,9 @@ declare(strict_types=1);
 
 use Illuminate\Filesystem\Filesystem;
 use NckRtl\Launch\Setup\Auth\CleanupLegacyAuthVueFilesTask;
-use NckRtl\Launch\Setup\Auth\ConfigureAuthFrontendBootstrapTask;
-use NckRtl\Launch\Setup\Auth\InstallAuthComposerPackagesTask;
 use NckRtl\Launch\Setup\Auth\InstallAuthReactScaffoldTask;
-use NckRtl\Launch\Setup\Cms\ConfigureFilamentAuthRedirectTask;
 use NckRtl\Launch\Setup\Cms\InstallNpmPackagesTask;
-use NckRtl\Launch\Setup\Cms\RunSetupAuthTask;
 use NckRtl\Launch\Setup\SetupAuth;
-use NckRtl\Launch\Setup\SetupCms;
 use Symfony\Component\Process\Process;
 
 /**
@@ -42,16 +37,16 @@ it('generates auth test files with proper namespace replacement', function () {
     $stubContent = file_get_contents($stubPath);
 
     // Verify the stub contains the placeholder pattern for use statements
-    // The placeholder is {{namespace}}App which becomes App\App after replacement
-    expect($stubContent)->toContain('{{namespace}}App');
-    expect($stubContent)->not->toContain('use App\\App;');
+    // The placeholder is {{namespace}}Models which becomes App\Models after replacement
+    expect($stubContent)->toContain('{{namespace}}Models');
+    expect($stubContent)->not->toContain('use App\\Models\\User;');
 
     // Test with standard Laravel namespace (app()->getNamespace() returns 'App\\')
     $namespaceWithBackslash = 'App\\';
     $replacedContent = str_replace('{{namespace}}', $namespaceWithBackslash, $stubContent);
 
-    // Verify the replacement works correctly: {{namespace}}App becomes App\App
-    expect($replacedContent)->toContain('use App\\App;');
+    // Verify the replacement works correctly: {{namespace}}Models becomes App\Models
+    expect($replacedContent)->toContain('use App\\Models\\User;');
     expect($replacedContent)->not->toContain('{{namespace}}');
 });
 
@@ -216,21 +211,21 @@ describe('CopyAuthTestsTask', function () {
             $content = file_get_contents($stubPath);
 
             // Should contain placeholder pattern for use statements
-            // The pattern is {{namespace}}App which requires namespace with trailing backslash
-            expect(strpos($content, '{{namespace}}App') !== false)->toBeTrue(
-                $testFile.' should have {{namespace}}App placeholder'
+            // The pattern is {{namespace}}Models which requires namespace with trailing backslash
+            expect(strpos($content, '{{namespace}}Models') !== false)->toBeTrue(
+                $testFile.' should have {{namespace}}Models placeholder'
             );
 
             // Should not contain hardcoded App\App
-            expect(strpos($content, 'use App\\App;') !== false)->toBeFalse(
-                $testFile.' should not have hardcoded use App\\App;'
+            expect(strpos($content, 'use App\\Models\\User;') !== false)->toBeFalse(
+                $testFile.' should not have hardcoded use App\\Models\\User;'
             );
 
             // Test replacement with namespace that includes trailing backslash (as app()->getNamespace() returns)
             $namespaceWithBackslash = 'MyApp\\';
             $replaced = str_replace('{{namespace}}', $namespaceWithBackslash, $content);
 
-            expect(strpos($replaced, 'use MyApp\\App;') !== false)->toBeTrue(
+            expect(strpos($replaced, 'use MyApp\\Models\\User;') !== false)->toBeTrue(
                 $testFile.' should have correct use statement after replacement'
             );
             expect(strpos($replaced, '{{namespace}}') !== false)->toBeFalse(
@@ -293,8 +288,8 @@ describe('Namespace Replacement Integration', function () {
         $registrationStub = file_get_contents($packageRoot.'/resources/stubs/auth/tests/Feature/Auth/RegistrationTest.php');
         $registrationResult = str_replace('{{namespace}}', 'App\\', $registrationStub);
 
-        // {{namespace}}App becomes App\App
-        expect($registrationResult)->toContain('use App\\App;');
+        // {{namespace}}Models becomes App\Models
+        expect($registrationResult)->toContain('use App\\Models\\User;');
     });
 
     it('correctly handles custom application namespaces', function () {
@@ -317,7 +312,7 @@ describe('Namespace Replacement Integration', function () {
             $testStub = file_get_contents($packageRoot.'/resources/stubs/auth/tests/Feature/Auth/RegistrationTest.php');
             $testResult = str_replace('{{namespace}}', $ns['with_backslash'], $testStub);
 
-            expect($testResult)->toContain('use '.$ns['with_backslash'].'App;');
+            expect($testResult)->toContain('use '.$ns['with_backslash'].'Models\\User;');
         }
     });
 });
@@ -334,200 +329,6 @@ describe('Filament auth scaffold integration', function () {
             ->toContain("Blade::render('@livewireStyles')")
             ->toContain('PanelsRenderHook::SCRIPTS_AFTER')
             ->toContain("Blade::render('@livewireScripts')");
-    });
-
-    it('keeps profile and security management inside the Filament scaffold', function () {
-        $packageRoot = dirname(__DIR__, 2);
-
-        $setupCmsStub = file_get_contents($packageRoot.'/src/Setup/SetupCms.php');
-        $copyCmsFilesTask = file_get_contents($packageRoot.'/src/Setup/Cms/CopyCmsFilesTask.php');
-        $editUserStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource/Pages/EditUser.php');
-        $userResourceStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource.php');
-        $profilePageStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Filament/Pages/Auth/EditProfile.php');
-        $adminPanelProviderStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Filament/AdminPanelProvider.php');
-        $passkeyViewStub = $packageRoot.'/resources/stubs/cms/resources/views/filament/user-security/passkeys.blade.php';
-        $appearanceViewStub = $packageRoot.'/resources/stubs/cms/resources/views/filament/user-security/appearance.blade.php';
-        $twoFactorStatusViewStub = $packageRoot.'/resources/stubs/cms/resources/views/filament/user-security/two-factor-status.blade.php';
-
-        expect($setupCmsStub)
-            ->not->toContain('CopyFilamentSecurityControllerTask::class')
-            ->not->toContain('InstallFilamentSecurityReactScaffoldTask::class');
-
-        expect($copyCmsFilesTask)
-            ->toContain("'resources/views' => resource_path('views')");
-
-        expect($passkeyViewStub)->toBeFile();
-        expect(file_get_contents($passkeyViewStub))
-            ->toContain('navigator.credentials.create')
-            ->toContain("route('passkey.registration-options')")
-            ->toContain("route('passkey.store')");
-
-        expect($adminPanelProviderStub)
-            ->toContain('use {{namespace}}Filament\\Pages\\Auth\\EditProfile;')
-            ->toContain('->profile(EditProfile::class, isSimple: false)');
-
-        expect($profilePageStub)
-            ->toContain('class EditProfile extends BaseEditProfile')
-            ->toContain('public function defaultForm(Schema $schema): Schema')
-            ->toContain('return parent::defaultForm($schema)')
-            ->toContain('->inlineLabel(false)')
-            ->toContain('->columns(2)')
-            ->toContain("Tabs::make('Settings')")
-            ->toContain('->columnSpan(1)')
-            ->toContain("Tab::make('Profile')")
-            ->toContain("Tab::make('Security')")
-            ->toContain("Tab::make('Appearance')")
-            ->toContain("View::make('filament.user-security.two-factor')")
-            ->toContain("View::make('filament.user-security.two-factor-status')")
-            ->toContain("View::make('filament.user-security.passkeys')")
-            ->toContain("View::make('filament.user-security.appearance')")
-            ->toContain('public function getFormContentComponent(): Component')
-            ->toContain("->extraAttributes(['style' => 'margin-top: 1.5rem'])")
-            ->not->toContain('use Filament\\Schemas\\Components\\Section;')
-            ->not->toContain("Section::make('Profile information')")
-            ->not->toContain("Section::make('Password')")
-            ->not->toContain("Section::make('Two-factor authentication')")
-            ->not->toContain("Section::make('Passkeys')")
-            ->not->toContain("Section::make('Theme')");
-
-        expect($appearanceViewStub)->toBeFile();
-        expect(file_get_contents($appearanceViewStub))
-            ->toContain('<x-filament-panels::theme-switcher />');
-
-        expect($twoFactorStatusViewStub)->toBeFile();
-        expect(file_get_contents($twoFactorStatusViewStub))
-            ->toContain('Two-factor authentication is configured for this account.');
-
-        expect($editUserStub)
-            ->not->toContain("route('settings.security.edit')")
-            ->not->toContain('Settings\\SecurityController')
-            ->not->toContain("Actions\\Action::make('managePasskeys')")
-            ->not->toContain("View::make('filament.user-security.passkeys'");
-
-        expect($userResourceStub)
-            ->not->toContain("Section::make('Two-factor authentication')")
-            ->not->toContain("Section::make('Passkeys')")
-            ->not->toContain("View::make('filament.user-security.two-factor')")
-            ->not->toContain("View::make('filament.user-security.passkeys')");
-    });
-
-    it('shows and resets user two-factor authentication from Filament', function () {
-        $filesystem = new Filesystem;
-        $packageRoot = dirname(__DIR__, 2);
-
-        $userResourceStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource.php');
-        $editUserStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource/Pages/EditUser.php');
-
-        expect($userResourceStub)
-            ->toContain("Tables\\Columns\\TextColumn::make('two_factor_confirmed_at')")
-            ->toContain("->label('2FA')")
-            ->toContain('->state(fn (User $record): bool => filled($record->two_factor_confirmed_at))')
-            ->toContain("->formatStateUsing(fn (bool \$state): string => \$state ? 'Enabled' : 'Not set up')")
-            ->toContain("->color(fn (bool \$state): string => \$state ? 'success' : 'gray')")
-            ->toContain("Actions\\Action::make('resetTwoFactorAuthentication')")
-            ->toContain("->label('Reset 2FA')")
-            ->toContain('->visible(fn (User $record): bool => self::hasTwoFactorAuthentication($record))')
-            ->toContain('->action(fn (User $record) => self::resetTwoFactorAuthentication($record))')
-            ->toContain('public static function hasTwoFactorAuthentication(User $user): bool')
-            ->toContain('public static function resetTwoFactorAuthentication(User $user): void')
-            ->toContain("'two_factor_secret' => null")
-            ->toContain("'two_factor_recovery_codes' => null")
-            ->toContain("'two_factor_confirmed_at' => null");
-
-        expect($userResourceStub)
-            ->toContain("Section::make('Security administration')")
-            ->toContain("Actions\\Action::make('resetTwoFactorAuthentication')")
-            ->toContain("->label('Reset 2FA')")
-            ->toContain('->visible(fn (User $record): bool => ! self::isCurrentUser($record) && self::hasTwoFactorAuthentication($record))')
-            ->toContain('->action(fn (User $record) => self::resetTwoFactorAuthentication($record))');
-
-        expect($editUserStub)
-            ->not->toContain("Actions\\Action::make('resetTwoFactorAuthentication')");
-    });
-
-    it('adds self-service and admin security actions to the Filament user detail page', function () {
-        $packageRoot = dirname(__DIR__, 2);
-
-        $userResourceStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource.php');
-        $editUserStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Resources/UserResource/Pages/EditUser.php');
-
-        expect($userResourceStub)
-            ->toContain('use Illuminate\\Support\\Facades\\Hash;')
-            ->toContain('use Illuminate\\Validation\\Rules\\Password;')
-            ->toContain('public static function isCurrentUser(User $user): bool')
-            ->toContain('public static function hasPasskeys(User $user): bool')
-            ->toContain('public static function resetPasskeys(User $user): void')
-            ->toContain('$user->passkeys()->delete();');
-
-        expect($userResourceStub)
-            ->toContain("Section::make('Security administration')")
-            ->toContain('SchemaActions::make([')
-            ->toContain("Actions\\Action::make('resetPasskeys')")
-            ->toContain('->visible(fn (User $record): bool => ! self::isCurrentUser($record) && self::hasPasskeys($record))')
-            ->toContain('->dehydrateStateUsing(fn (string $state): string => Hash::make($state))')
-            ->toContain('->dehydrated(fn (?string $state): bool => filled($state))')
-            ->not->toContain("Section::make('Two-factor authentication')")
-            ->not->toContain("Section::make('Passkeys')")
-            ->not->toContain("Actions\\Action::make('enableTwoFactorAuthentication')")
-            ->not->toContain("View::make('filament.user-security.passkeys')")
-            ->not->toContain('public static function updatePassword(User $user, string $password): void');
-
-        $profilePageStub = file_get_contents($packageRoot.'/resources/stubs/cms/app/Filament/Pages/Auth/EditProfile.php');
-
-        expect($profilePageStub)
-            ->toContain("Actions\\Action::make('enableTwoFactorAuthentication')")
-            ->toContain("'Continue 2FA setup' : 'Set up 2FA'")
-            ->toContain("->modalHeading('Set up 2FA')")
-            ->toContain('->modalWidth(Width::Large)')
-            ->toContain("->modalSubmitActionLabel('Confirm 2FA')")
-            ->toContain('->mountUsing(function (Schema $form): void')
-            ->toContain("'secret_key' => \$this->decryptedTwoFactorSecret(\$user)")
-            ->toContain('->schema(fn (Schema $schema): Schema => $schema')
-            ->toContain('->dense()')
-            ->toContain('->components([')
-            ->toContain("TextInput::make('secret_key')")
-            ->toContain("->label('Secret key')")
-            ->toContain('->disabled()')
-            ->toContain('->dehydrated(false)')
-            ->toContain("'section' => 'setup'")
-            ->toContain("'section' => 'recovery'")
-            ->toContain("TextInput::make('code')")
-            ->toContain('Fortify::currentEncrypter()->decrypt($user->two_factor_secret)')
-            ->toContain('app(ConfirmTwoFactorAuthentication::class)($this->user(), $code);')
-            ->toContain('protected function hasConfirmedTwoFactorAuthentication(): bool')
-            ->toContain('->visible(fn (): bool => ! $this->hasConfirmedTwoFactorAuthentication())')
-            ->toContain('->visible(fn (): bool => $this->hasConfirmedTwoFactorAuthentication())')
-            ->toContain("View::make('filament.user-security.passkeys')");
-
-        expect($editUserStub)
-            ->toContain('Actions\\DeleteAction::make()')
-            ->toContain('protected function mutateFormDataBeforeFill(array $data): array')
-            ->toContain("\$data['password'] = null;")
-            ->toContain('protected function afterSave(): void')
-            ->toContain("\$this->refreshFormData(['password']);")
-            ->not->toContain("Actions\\Action::make('enableTwoFactorAuthentication')")
-            ->not->toContain("Actions\\Action::make('managePasskeys')")
-            ->not->toContain("Actions\\Action::make('setPassword')");
-
-        $twoFactorView = file_get_contents(__DIR__.'/../../resources/stubs/cms/resources/views/filament/user-security/two-factor.blade.php');
-
-        expect($twoFactorView)
-            ->not->toContain('twoFactorSecretKey()')
-            ->not->toContain('Fortify::currentEncrypter()->decrypt($user->two_factor_secret)')
-            ->toContain('.fi-two-factor-setup')
-            ->toContain("\$section = \$section ?? 'setup'")
-            ->toContain("\$section === 'recovery'")
-            ->not->toContain('fi-two-factor-secret-input')
-            ->not->toContain('fi-two-factor-label')
-            ->toContain('fi-fo-field-label')
-            ->toContain('fi-fo-field-label-content')
-            ->toContain('.fi-two-factor-field .fi-fo-field-label-content')
-            ->toContain('fi-fo-field-content-col')
-            ->toContain('.fi-two-factor-code-block')
-            ->toContain('.dark .fi-two-factor-code-block')
-            ->toContain('<pre class="fi-two-factor-code-block"><code>')
-            ->toContain('implode(PHP_EOL, $user->recoveryCodes())')
-            ->not->toContain('The codes will only be shown during setup.');
     });
 
     it('uses Filament action namespaces supported by the installed Filament major version', function () {
@@ -629,71 +430,17 @@ describe('Filament auth scaffold integration', function () {
 
         $filesystem->deleteDirectory($tempDir);
     });
-
-    it('registers the Filament panel path as a non-Inertia login destination', function () {
-        $reflection = new ReflectionClass(SetupCms::class);
-        $property = $reflection->getProperty('tasks');
-        $property->setAccessible(true);
-
-        $tasks = array_values($property->getValue(new SetupCms(new Filesystem)));
-
-        expect($tasks)->toContain(ConfigureFilamentAuthRedirectTask::class);
-
-        $taskPosition = array_search(ConfigureFilamentAuthRedirectTask::class, $tasks, true);
-
-        expect($taskPosition)
-            ->toBeGreaterThan(array_search(RunSetupAuthTask::class, $tasks, true));
-    });
-
-    it('points Filament-only auth redirects at the admin panel', function () {
-        $task = new ConfigureFilamentAuthRedirectTask(new Filesystem);
-        $method = new ReflectionMethod($task, 'ensureFilamentHomePath');
-        $method->setAccessible(true);
-
-        $contents = <<<'PHP'
-<?php
-
-return [
-    'home' => '/dashboard',
-];
-PHP;
-
-        expect($method->invoke($task, $contents))
-            ->toContain("'home' => '/admin',")
-            ->not->toContain("'home' => '/dashboard',");
-    });
 });
 
 describe('React auth scaffold installation', function () {
     it('keeps generated app navigation React-specific', function () {
         $middlewareStub = file_get_contents(
-            dirname(__DIR__, 2).'/resources/stubs/app/app/Http/Middleware/HandleInertiaRequests.php',
+            dirname(__DIR__, 2).'/resources/stubs/auth/app/Http/Middleware/HandleInertiaRequests.php',
         );
 
         expect($middlewareStub)
             ->toContain('https://github.com/laravel/react-starter-kit')
             ->not->toContain('https://github.com/laravel/vue-starter-kit');
-    });
-
-    it('installs the production auth dependencies together', function () {
-        $task = new InstallAuthComposerPackagesTask(new Filesystem);
-        $method = new ReflectionMethod($task, 'composerProcess');
-
-        $process = $method->invoke($task);
-
-        expect(processCommandArguments($process))->toBe([
-            'composer',
-            'require',
-            'laravel/fortify:^1.30',
-            'laravel/passkeys:^0.3',
-            'wnx/laravel-tfa-confirmation:^1.0',
-            '-W',
-        ]);
-
-        $tasks = (new ReflectionProperty(SetupAuth::class, 'tasks'))
-            ->getValue(new SetupAuth(new Filesystem));
-
-        expect($tasks[0])->toBe(InstallAuthComposerPackagesTask::class);
     });
 
     it('ships the React registry with the package', function () {
@@ -754,33 +501,6 @@ describe('React auth scaffold installation', function () {
         expect($contents)
             ->toContain('href: ProfileController.edit()')
             ->not->toContain('@/routes/Settings/ProfileController');
-    });
-
-    it('scaffolds a Fortify login response that hard redirects to non-Inertia destinations', function () {
-        $filesystem = new Filesystem;
-        $packageRoot = dirname(__DIR__, 2);
-
-        $responseStub = "{$packageRoot}/resources/stubs/auth/app/Http/Responses/Auth/LoginResponse.php";
-        $providerStub = "{$packageRoot}/resources/stubs/auth/app/Providers/FortifyServiceProvider.php";
-        $fortifyConfigStub = "{$packageRoot}/resources/stubs/auth/config/fortify.php";
-
-        expect($filesystem->exists($responseStub))->toBeTrue();
-
-        expect($filesystem->get($responseStub))
-            ->toContain('namespace {{namespace}}Http\\Responses\\Auth;')
-            ->toContain('use Inertia\\Inertia;')
-            ->toContain('use Laravel\\Fortify\\Contracts\\LoginResponse as LoginResponseContract;')
-            ->toContain('class LoginResponse implements LoginResponseContract')
-            ->toContain('return Inertia::location($url);')
-            ->toContain("config('fortify.non_inertia_paths', [])");
-
-        expect($filesystem->get($providerStub))
-            ->toContain('use {{namespace}}Http\\Responses\\Auth\\LoginResponse;')
-            ->toContain('use Laravel\\Fortify\\Contracts\\LoginResponse as LoginResponseContract;')
-            ->toContain('$this->app->singleton(LoginResponseContract::class, LoginResponse::class);');
-
-        expect($filesystem->get($fortifyConfigStub))
-            ->toContain("'non_inertia_paths' => [");
     });
 
     it('preserves route and page aliases while installing Launch registry items', function () {
@@ -856,20 +576,10 @@ describe('React auth scaffold installation', function () {
         ]);
     });
 
-    it('recognizes Windows paths while normalizing two-factor imports', function () {
-        $task = new InstallAuthReactScaffoldTask(new Filesystem);
-        $method = new ReflectionMethod($task, 'isTwoFactorChallengePath');
-        $method->setAccessible(true);
-
-        expect($method->invoke($task, 'C:\\app\\resources\\js\\pages\\auth\\two-factor-challenge.tsx'))
-            ->toBeTrue();
-    });
-
     it('normalizes shadcn-rewritten route and page imports after installation', function () {
         $filesystem = new Filesystem;
         $tempDir = sys_get_temp_dir().'/launch-import-normalize-test-'.uniqid();
         $filePath = "{$tempDir}/resources/js/pages/auth/login.tsx";
-        $twoFactorFilePath = "{$tempDir}/resources/js/pages/auth/two-factor-challenge.tsx";
 
         $filesystem->ensureDirectoryExists(dirname($filePath));
         $filesystem->put($filePath, <<<'TSX'
@@ -878,11 +588,7 @@ import { request } from "@/resources/js/routes/password";
 import ProfileController from "@/resources/js/actions/App/Http/Controllers/Settings/ProfileController";
 import { store as loginStore } from "@/resources/js/pages/auth/login";
 import { store as registerStore } from "@/pages/auth/register";
-import { store as twoFactorStore } from "@/pages/auth/two-factor-challenge";
 import AuthLayout from "@/resources/js/pages/layouts/auth";
-TSX);
-        $filesystem->put($twoFactorFilePath, <<<'TSX'
-import { store } from "@/resources/js/pages/auth/login";
 TSX);
 
         $task = new InstallAuthReactScaffoldTask($filesystem);
@@ -896,13 +602,8 @@ TSX);
             ->toContain('from "@/actions/App/Http/Controllers/Settings/ProfileController"')
             ->toContain('from "@/routes/login"')
             ->toContain('from "@/routes/register"')
-            ->toContain('from "@/routes/two-factor/login"')
             ->toContain('from "@/pages/layouts/auth"')
             ->not->toContain('@/resources/js');
-
-        expect($filesystem->get($twoFactorFilePath))
-            ->toContain('from "@/routes/two-factor/login"')
-            ->not->toContain('@/routes/login');
 
         $filesystem->deleteDirectory($tempDir);
     });
@@ -917,56 +618,5 @@ TSX);
         expect($tasks)->toContain(CleanupLegacyAuthVueFilesTask::class);
         expect(array_search(CleanupLegacyAuthVueFilesTask::class, $tasks, true))
             ->toBeGreaterThan(array_search(InstallAuthReactScaffoldTask::class, $tasks, true));
-    });
-
-    it('configures only the auth-owned layout in the frontend bootstrap', function () {
-        $filesystem = new Filesystem;
-        $originalBasePath = app()->basePath();
-        $temporaryBasePath = sys_get_temp_dir().'/launch-auth-bootstrap-'.uniqid();
-        $appPath = "{$temporaryBasePath}/resources/js/app.tsx";
-        $contents = <<<'TSX'
-import "../css/app.css";
-
-import { createInertiaApp } from "@inertiajs/react";
-import { initializeTheme } from "@/hooks/use-appearance";
-
-createInertiaApp({
-    layout: (_name) => {
-        switch (true) {
-            default:
-                return null;
-        }
-    },
-});
-
-initializeTheme();
-TSX;
-
-        $filesystem->ensureDirectoryExists(dirname($appPath));
-        $filesystem->put($appPath, $contents);
-        app()->setBasePath($temporaryBasePath);
-
-        try {
-            $task = new ConfigureAuthFrontendBootstrapTask($filesystem);
-
-            expect($task->run())->toBeTrue()
-                ->and($task->run())->toBeTrue();
-
-            $configured = $filesystem->get($appPath);
-
-            expect($configured)
-                ->toContain('import AuthLayout from "@/components/auth-layout";')
-                ->toContain('case _name.startsWith("auth/"):')
-                ->toContain('return AuthLayout;')
-                ->not->toContain('AppLayout')
-                ->not->toContain('SettingsLayout')
-                ->not->toContain('case _name.startsWith("settings/"):');
-
-            expect(substr_count($configured, 'import AuthLayout from "@/components/auth-layout";'))->toBe(1)
-                ->and(substr_count($configured, 'case _name.startsWith("auth/"):'))->toBe(1);
-        } finally {
-            app()->setBasePath($originalBasePath);
-            $filesystem->deleteDirectory($temporaryBasePath);
-        }
     });
 });

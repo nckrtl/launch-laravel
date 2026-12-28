@@ -4,58 +4,76 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
-use {{namespace}}App;
 use {{namespace}}Models\User;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
+use Keyring\Testing\InteractsWithKeyring;
 use Tests\TestCase;
 
 class EmailVerificationTest extends TestCase
 {
-    use RefreshDatabase;
+    use InteractsWithKeyring, RefreshDatabase;
 
-    public function test_email_verification_screen_can_be_rendered()
+    protected function setUp(): void
     {
-        $user = User::factory()->unverified()->create();
+        parent::setUp();
 
-        $response = $this->actingAs($user)->get('/verify-email');
-
-        $response->assertStatus(200);
+        config(['inertia.ssr.enabled' => false]);
+        $this->withoutVite();
     }
 
-    public function test_email_can_be_verified()
+    public function test_unverified_users_can_not_sign_in(): void
+    {
+        $this->signIn(User::factory()->unverified()->create());
+
+        $this->assertGuest();
+    }
+
+    public function test_following_the_link_and_signing_in_verifies_the_address(): void
     {
         $user = User::factory()->unverified()->create();
+        Event::fake([Verified::class]);
 
-        Event::fake();
+        $this->get($this->verificationUrl($user, $user->email))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status', 'sign-in-to-verify');
 
-        $verificationUrl = URL::temporarySignedRoute(
-            'verification.verify',
-            now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1($user->email)]
-        );
+        // Opening the link, as a mail scanner does, proves nothing yet.
+        $this->assertFalse($user->fresh()?->hasVerifiedEmail());
 
-        $response = $this->actingAs($user)->get($verificationUrl);
+        $this->signIn($user);
 
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue($user->fresh()?->hasVerifiedEmail());
         Event::assertDispatched(Verified::class);
-        $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(route(App::getRedirectRouteAfterLogin(), absolute: false).'?verified=1');
     }
 
-    public function test_email_is_not_verified_with_invalid_hash()
+    public function test_email_is_not_verified_with_invalid_hash(): void
     {
         $user = User::factory()->unverified()->create();
 
-        $verificationUrl = URL::temporarySignedRoute(
+        $this->get($this->verificationUrl($user, 'wrong@example.com'));
+        $this->signIn($user);
+
+        $this->assertGuest();
+        $this->assertFalse($user->fresh()?->hasVerifiedEmail());
+    }
+
+    private function signIn(User $user): void
+    {
+        $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+    }
+
+    private function verificationUrl(User $user, string $email): string
+    {
+        // Keyring's links are signed without the host.
+        return URL::temporarySignedRoute(
             'verification.verify',
             now()->addMinutes(60),
-            ['id' => $user->id, 'hash' => sha1('wrong-email')]
+            ['id' => $user->id, 'hash' => sha1($email)],
+            absolute: false,
         );
-
-        $this->actingAs($user)->get($verificationUrl);
-
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 }

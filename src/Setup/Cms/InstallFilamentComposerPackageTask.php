@@ -26,20 +26,15 @@ class InstallFilamentComposerPackageTask extends Task
      */
     public function run(): bool
     {
-        $this->info('Installing Filament package via Composer...');
+        if ($this->composerPackageInstalled('filament/filament')) {
+            $this->info('Filament is already installed.');
 
-        $process = new Process(['composer', 'require', 'filament/filament:^5.2', '-W'], base_path());
-        $process->setTimeout(300); // 5 minutes timeout
-
-        if ($this->command) {
-            $process->run(function ($type, $buffer) {
-                $this->command->line($buffer);
-            });
-        } else {
-            $process->run();
+            return true;
         }
 
-        if (! $process->isSuccessful()) {
+        $process = new Process(['composer', 'require', 'filament/filament:^5.2', '-W'], base_path());
+
+        if (! $this->runProcess($process)) {
             $this->error('Failed to install Filament package: '.$process->getErrorOutput());
 
             return false;

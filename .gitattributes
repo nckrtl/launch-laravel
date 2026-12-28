@@ -1,6 +1,9 @@
 # Path-based git attributes
 # https://www.kernel.org/pub/software/scm/git/docs/gitattributes.html
 
+# Stubs and test fixtures are compared line by line, also on Windows.
+*                   text=auto eol=lf
+
 # Ignore repository metadata and contributor documentation.
 /.github            export-ignore
 /.claude            export-ignore

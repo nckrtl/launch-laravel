@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auth-challenge-page",
+  "dependencies": [
+    "@inertiajs/react"
+  ],
+  "registryDependencies": [
+    "@launch/auth-layout",
+    "@launch/challenge-factors"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york-v4/pages/auth/challenge.tsx",
+      "target": "resources/js/pages/auth/challenge.tsx",
+      "content": "import type { ChallengeProps } from \"@keyringjs/keyring\";\nimport { useChallenge } from \"@keyringjs/keyring/react\";\nimport { Head } from \"@inertiajs/react\";\nimport { ChallengeFactor, challengeFactors } from \"@/components/challenge-factors\";\n\nexport default function Challenge(props: ChallengeProps) {\n    const challenge = useChallenge(props, challengeFactors);\n\n    return (\n        <>\n            <Head title=\"Two-factor authentication\" />\n            <ChallengeFactor challenge={challenge} />\n        </>\n    );\n}\n\nChallenge.layout = {\n    title: \"Two-factor authentication\",\n    description: \"Use one of your other sign-in methods to finish logging in\",\n};\n",
+      "type": "registry:file"
+    }
+  ],
+  "type": "registry:block"
+}

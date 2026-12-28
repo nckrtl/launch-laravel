@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace {{namespace}}Http\Controllers;
 
+use Inertia\Inertia;
+use Inertia\Response;
+
 class DashboardController extends Controller
 {
-    public function show(): \Inertia\ResponseFactory|\Inertia\Response
+    public function show(): Response
     {
-        return inertia('Dashboard');
+        return Inertia::render('Dashboard');
     }
 }

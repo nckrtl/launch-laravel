@@ -6,20 +6,17 @@
     "lucide-react"
   ],
   "registryDependencies": [
-    "sidebar",
-    "@launch/ui-sidebar",
-    "@launch/dropdown-menu",
-    "@launch/label",
-    "@launch/sheet",
     "@launch/app-logo",
-    "@launch/nav-main",
+    "@launch/launch-types",
     "@launch/nav-footer",
-    "@launch/nav-user"
+    "@launch/nav-main",
+    "@launch/nav-user",
+    "@launch/ui-sidebar"
   ],
   "files": [
     {
       "path": "registry/new-york-v4/components/app-sidebar.tsx",
-      "content": "import { Link } from \"@inertiajs/react\";\nimport { LayoutGrid } from \"lucide-react\";\nimport AppLogo from \"@/components/app-logo\";\nimport { NavFooter } from \"@/components/nav-footer\";\nimport { NavMain } from \"@/components/nav-main\";\nimport { NavUser } from \"@/components/nav-user\";\nimport {\n    Sidebar,\n    SidebarContent,\n    SidebarFooter,\n    SidebarHeader,\n    SidebarMenu,\n    SidebarMenuButton,\n    SidebarMenuItem,\n} from \"@/components/ui/sidebar\";\nimport type { NavItem } from \"@/lib/types\";\n\nconst mainNavItems: NavItem[] = [\n    {\n        title: \"Dashboard\",\n        href: \"/\",\n        icon: LayoutGrid,\n    },\n];\n\nconst footerNavItems: NavItem[] = [];\n\nexport function AppSidebar() {\n    return (\n        <Sidebar collapsible=\"icon\" variant=\"inset\">\n            <SidebarHeader>\n                <SidebarMenu>\n                    <SidebarMenuItem>\n                        <SidebarMenuButton size=\"lg\" render={<Link href=\"/\" prefetch />}>\n                            <AppLogo />\n                        </SidebarMenuButton>\n                    </SidebarMenuItem>\n                </SidebarMenu>\n            </SidebarHeader>\n\n            <SidebarContent>\n                <NavMain items={mainNavItems} />\n            </SidebarContent>\n\n            <SidebarFooter>\n                <NavFooter items={footerNavItems} className=\"mt-auto\" />\n                <NavUser />\n            </SidebarFooter>\n        </Sidebar>\n    );\n}\n",
+      "content": "import { Link, usePage } from \"@inertiajs/react\";\nimport { LayoutGrid } from \"lucide-react\";\nimport AppLogo from \"@/components/app-logo\";\nimport { NavFooter } from \"@/components/nav-footer\";\nimport { NavMain } from \"@/components/nav-main\";\nimport { NavUser } from \"@/components/nav-user\";\nimport {\n    Sidebar,\n    SidebarContent,\n    SidebarFooter,\n    SidebarHeader,\n    SidebarMenu,\n    SidebarMenuButton,\n    SidebarMenuItem,\n} from \"@/components/ui/sidebar\";\nimport type { NavItem } from \"@/lib/types\";\n\ntype Navigation = {\n    app: { main: { items: Array<{ title: string; href: string; external?: boolean }> } };\n};\n\nconst footerNavItems: NavItem[] = [];\n\nexport function AppSidebar() {\n    const { navigation } = usePage<{ navigation: Navigation }>().props;\n    const mainNavItems: NavItem[] = navigation.app.main.items.map((item) => ({\n        ...item,\n        icon: LayoutGrid,\n    }));\n\n    return (\n        <Sidebar collapsible=\"icon\" variant=\"inset\">\n            <SidebarHeader>\n                <SidebarMenu>\n                    <SidebarMenuItem>\n                        <SidebarMenuButton size=\"lg\" render={<Link href=\"/\" prefetch />}>\n                            <AppLogo />\n                        </SidebarMenuButton>\n                    </SidebarMenuItem>\n                </SidebarMenu>\n            </SidebarHeader>\n\n            <SidebarContent>\n                <NavMain items={mainNavItems} />\n            </SidebarContent>\n\n            <SidebarFooter>\n                <NavFooter items={footerNavItems} className=\"mt-auto\" />\n                <NavUser />\n            </SidebarFooter>\n        </Sidebar>\n    );\n}\n",
       "type": "registry:component"
     }
   ],
